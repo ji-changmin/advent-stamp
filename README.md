@@ -17,10 +17,6 @@ December calendar (12.01 – 12.24) from their phones.
   in the yard under the board and in the sky
 - `gaegu-*.woff2` — handwritten web font (SIL Open Font License)
 - `icon-180.png` — home-screen icon
-- `tools/` — the scripts that made the art: `cut_night.py` lifts a generated
-  drawing off its flat navy backdrop, `build_assets.py` resizes it to about
-  twice its display size and writes WebP, `template.html` + `app.js` +
-  `make_index.py` assemble `index.html`
 
 ## The winter-night cabin
 
