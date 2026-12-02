@@ -1,0 +1,8 @@
+{
+  "name": "advent-stamp",
+  "private": true,
+  "description": "Two-person advent stamp board, saved on Netlify Blobs",
+  "dependencies": {
+    "@netlify/blobs": "^10.7.13"
+  }
+}

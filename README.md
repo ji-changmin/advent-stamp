@@ -4,6 +4,8 @@ Advent Calendar 2-player stamp board — a small static page for two people to s
 December calendar (12.01 – 12.24) from their phones.
 
 - `index.html` — the whole board (no build step, no text input of any kind)
+- `netlify/functions/stamps.js`, `netlify.toml`, `package.json` — the permanent copy of the
+  board in Netlify Blobs, served at `/api/stamps`
 - `stamp-red.png`, `stamp-green.png` — crayon stamps, one per player
 - `deco-*.png` — hand-drawn crayon stickers cut out of the source calendar
   (four gingham-lid jam jars, trees, holly, berry sprigs, snowflakes, stars)
@@ -59,5 +61,12 @@ no account). Every slot carries the time it was last changed, so a phone that re
 message keeps whichever side is newer for each day and ignores the rest. The page pulls
 new messages every 5 seconds while it is open, and also when the tab comes back to the
 front. A copy of the board is kept in `localStorage`, so it still draws while offline.
+
+tfy only keeps messages for a day or so, so the board is also saved on the site itself:
+`netlify/functions/stamps.js` stores it in Netlify Blobs (site-wide, so it survives every
+deploy) and answers on `GET`/`POST /api/stamps`. A save is merged into the saved board
+day by day — the later change wins, a day only one side knows is kept — so no phone can
+wipe a stamp another one already pressed. A page that has never seen the board (a new
+phone, a private window) asks for it on load, so the stamps are still there months later.
 
 Nothing is typed anywhere: a stamp is one tap, taking it off is the same tap again.

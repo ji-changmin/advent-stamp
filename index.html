@@ -260,7 +260,7 @@ header::before{
 .g-gift-green{left:46%;bottom:122px;width:64px;z-index:5}
 .g-gingerbread{left:13%;bottom:126px;width:44px;z-index:6;transform:rotate(-4deg)}
 .g-cane{left:62%;bottom:124px;width:30px;z-index:6;transform:rotate(6deg)}
-.g-wreath{left:37%;bottom:160px;width:62px;z-index:2;transform:rotate(-6deg)}
+.g-wreath{left:37%;bottom:147px;width:62px;z-index:2;transform:rotate(-6deg)}
 .g-jam-l{left:-6px;bottom:26px;width:62px;z-index:8;transform:rotate(5deg);filter:drop-shadow(0 10px 13px rgba(84,88,126,.38))}
 .g-jam-r{right:-6px;bottom:26px;width:62px;z-index:8;transform:rotate(-6deg);filter:drop-shadow(0 10px 13px rgba(84,88,126,.38))}
 
@@ -373,12 +373,17 @@ header::before{
   const LS_KEY = "advent-stamp-v2";
   const DAYS = 24;
   const ME_KEY = "advent-stamp-me";
+  /* the board is also kept on the site itself, so it survives long after
+     ntfy has dropped the old messages (see "permanent server store") */
+  const API_PATHS = ["/api/stamps", "/.netlify/functions/stamps"];
+  let apiPath = API_PATHS[0];
   let me = null;                 /* "red" | "green" | null */
 
   let S = { p1:{}, p2:{} };      /* day -> {o:0|1, t:ms} */
   let lastSeen = 0;              /* newest ntfy message time we merged */
   let publishing = false;
   let publishAgain = false;
+  let lastPublished = "";        /* the board as ntfy last received it */
 
   /* ---------- title ---------- */
   const red = "#f4736a", green = "#58c47e";
@@ -580,17 +585,107 @@ header::before{
 
   /* ---------- publish ---------- */
   function publish(){
+    const body = payload();
+    /* every phone that reads a message merges it and spreads it on, so two
+       phones answering each other would keep the topic busy with copies of
+       the same board. Sending it again only when it has actually changed
+       stops that echo without losing a real change. */
+    if (body === lastPublished) return;
     if (publishing){ publishAgain = true; return; }
     publishing = true;
     fetch(NTFY + "/" + TOPIC, {
       method:"POST",
       headers:{"Content-Type":"text/plain; charset=utf-8"},
-      body: payload(),
+      body: body,
       cache:"no-store"
+    }).then((r)=>{
+      if (r && r.ok) lastPublished = body;
     }).catch(()=>{}).then(()=>{
       publishing = false;
       if (publishAgain){ publishAgain = false; publish(); }
     });
+  }
+
+  /* ---------- permanent server store ----------
+     ntfy keeps a message only for a day or so, so a brand-new device that
+     comes back weeks later would find nothing there. The whole board is also
+     POSTed to a Netlify Function backed by Netlify Blobs, which keeps it for
+     as long as the site exists. The server saves one entry per day with the
+     moment it last changed and merges a save into what it already has, day
+     by day, exactly the way two phones do — so no side can drop a stamp the
+     other one already pressed. A page with empty localStorage asks for the
+     board on load and draws it.                                            */
+
+  function apiFetch(opts){
+    return fetch(apiPath, opts).then((r)=>{
+      /* if the pretty path is not wired up, use the function's own address */
+      if (r.status === 404 && apiPath !== API_PATHS[1]){
+        apiPath = API_PATHS[1];
+        return fetch(apiPath, opts);
+      }
+      return r;
+    });
+  }
+
+  function serverPayload(){
+    const out = { v:2, p1:{}, p2:{} };
+    for (const p of ["p1","p2"]) {
+      for (const k in S[p]) out[p][k] = { o: S[p][k].o ? 1 : 0, t: S[p][k].t };
+    }
+    return JSON.stringify(out);
+  }
+
+  /* takes the server's board, keeping whichever side is newer for each day */
+  function mergeServer(obj){
+    if (!obj || typeof obj !== "object") return false;
+    let changed = false;
+    for (const p of ["p1","p2"]) {
+      const src = obj[p];
+      if (!src || typeof src !== "object") continue;
+      for (const k in src){
+        const day = parseInt(k, 10);
+        if (!(day >= 1 && day <= DAYS)) continue;
+        const e = src[k] || {};
+        const o = e.o ? 1 : 0;
+        const t = (typeof e.t === "number" && e.t > 0) ? e.t : 0;
+        const cur = S[p][day];
+        if (!cur){ S[p][day] = { o:o, t:t }; changed = true; }
+        else if (t > cur.t){ if (cur.o !== o) changed = true; cur.o = o; cur.t = t; }
+        else if (t === cur.t && o === 1 && cur.o === 0){ cur.o = 1; changed = true; }
+      }
+    }
+    if (changed){ render(); save(); }
+    return changed;
+  }
+
+  let loadingServer = false;
+  function pullServer(){
+    if (loadingServer) return Promise.resolve(false);
+    loadingServer = true;
+    return apiFetch({ cache:"no-store" })
+      .then((r)=> r.ok ? r.json() : null)
+      .then((j)=>{ return (j && j.state) ? mergeServer(j.state) : false; })
+      .catch(()=> false)
+      .then((changed)=>{ loadingServer = false; return changed; });
+  }
+
+  let saving = false, saveAgain = false;
+  function pushServer(){
+    if (saving){ saveAgain = true; return Promise.resolve(false); }
+    saving = true;
+    return apiFetch({
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body: serverPayload(),
+      cache:"no-store"
+    }).then((r)=> r.ok ? r.json() : null)
+      .then((j)=>{ if (j && j.state) mergeServer(j.state); return true; })
+      .catch(()=> false)
+      .then((ok)=>{
+        saving = false;
+        if (saveAgain){ saveAgain = false; return pushServer(); }
+        return ok;
+      });
   }
 
   /* ---------- read ---------- */
@@ -614,7 +709,7 @@ header::before{
         if (!obj || obj.v !== 1) return;
         if (applyRemote(obj, (m.time || 0) * 1000)) changed = true;
       });
-      if (changed){ render(); save(); publish(); }   /* spread what we learned */
+      if (changed){ render(); save(); publish(); pushServer(); }   /* spread what we learned */
       return changed;
     }).catch(()=> false);
   }
@@ -623,24 +718,29 @@ header::before{
   function toggle(p, day, el){
     const on = !isOn(p, day);
     setSlot(p, day, on, Date.now());
-    render(); save(); publish();
+    render(); save(); publish(); pushServer();
     el.classList.remove("thump");
     void el.offsetWidth;
     el.classList.add("thump");
     setTimeout(()=>el.classList.remove("thump"), 340);
   }
 
-  /* ---------- boot ---------- */
+  /* ---------- boot ----------
+     localStorage first (it draws at once), then the permanent store, then
+     ntfy for whatever changed in the last few minutes. The board we have is
+     saved back afterwards, so the first visit seeds the server with the
+     stamps that only exist on this phone. */
   load();
   render();
-  pull(true).then(()=>{ publish(); });
+  pullServer().then(()=> pushServer()).then(()=> pull(true)).then(()=>{ publish(); });
 
   setInterval(()=>{ if (document.visibilityState === "visible") pull(false); }, 5000);
+  setInterval(()=>{ if (document.visibilityState === "visible") pullServer(); }, 30000);
   document.addEventListener("visibilitychange", ()=>{
-    if (document.visibilityState === "visible") pull(false);
+    if (document.visibilityState === "visible"){ pull(false); pullServer(); }
   });
-  window.addEventListener("pageshow", ()=>{ pull(false); });
-  window.addEventListener("online", ()=>{ pull(false); });
+  window.addEventListener("pageshow", ()=>{ pull(false); pullServer(); });
+  window.addEventListener("online", ()=>{ pull(false); pullServer(); });
 })();
 </script>
 </body>
