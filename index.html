@@ -62,6 +62,34 @@ header{position:relative;text-align:center;padding:44px 0 2px}
 }
 .sub .dash{color:var(--red);margin:0 4px}
 
+/* ---------- my stamp picker (two tiny stamps, no text) ---------- */
+.me{
+  display:flex;align-items:center;justify-content:center;gap:18px;
+  margin:9px 0 1px;
+}
+.me-btn{
+  position:relative;width:46px;height:46px;padding:0;margin:0;border:0;
+  background:none;cursor:pointer;border-radius:50%;
+  opacity:.38;filter:grayscale(.6) contrast(.95);
+  transform:scale(.92);
+  transition:opacity .18s ease,filter .18s ease,transform .22s cubic-bezier(.2,1.5,.5,1);
+}
+.me-btn img{display:block;width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply;pointer-events:none}
+.me-btn::before{
+  content:"";position:absolute;inset:-3px;border-radius:50%;z-index:-1;
+  background:radial-gradient(circle,rgba(255,253,245,.95) 50%,rgba(255,253,245,0) 73%);
+  opacity:0;transition:opacity .18s ease;
+}
+.me-btn.sel{opacity:1;filter:none;transform:scale(1.07)}
+.me-btn.sel::before{opacity:1}
+.me-btn:active{transform:scale(.95)}
+/* before a choice is made both stay bright and breathe, so the pair reads as a choice */
+.me.unset .me-btn{opacity:1;filter:none;transform:scale(1);animation:meBreathe 2.8s ease-in-out infinite}
+.me.unset .me-btn:nth-child(2){animation-delay:.4s}
+.me.hint .me-btn{animation:meHint .42s ease-in-out 2}
+@keyframes meBreathe{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+@keyframes meHint{0%,100%{transform:scale(1)}50%{transform:scale(1.14)}}
+
 /* header stickers */
 .jam-l{left:2px;top:0;width:31%;max-width:88px;transform:rotate(-7deg)}
 .jam-r{right:1px;top:2px;width:32%;max-width:92px;transform:rotate(6deg)}
@@ -213,6 +241,11 @@ header{position:relative;text-align:center;padding:44px 0 2px}
       <span class="row" id="t2" aria-hidden="true"></span>
     </h1>
     <p class="sub">12.01<span class="dash">–</span>12.24</p>
+
+    <div class="me" id="me" role="group" aria-label="내 도장 선택">
+      <button type="button" class="me-btn" data-role="red" aria-pressed="false" aria-label="빨간 도장으로 정하기"><img src="stamp-red.png" alt=""></button>
+      <button type="button" class="me-btn" data-role="green" aria-pressed="false" aria-label="초록 도장으로 정하기"><img src="stamp-green.png" alt=""></button>
+    </div>
   </header>
 
   <div class="board">
@@ -268,6 +301,8 @@ header{position:relative;text-align:center;padding:44px 0 2px}
   const TOPIC = "advstamp-7f3c9a51d2e84b60";
   const LS_KEY = "advent-stamp-v2";
   const DAYS = 24;
+  const ME_KEY = "advent-stamp-me";
+  let me = null;                 /* "red" | "green" | null */
 
   let S = { p1:{}, p2:{} };      /* day -> {o:0|1, t:ms} */
   let lastSeen = 0;              /* newest ntfy message time we merged */
@@ -319,14 +354,14 @@ header{position:relative;text-align:center;padding:44px 0 2px}
       const b = document.createElement("button");
       b.type = "button";
       b.className = "slot " + (p === "p1" ? "s1" : "s2");
-      b.setAttribute("aria-label", "day " + day + " player " + (p === "p1" ? "1" : "2"));
+      b.setAttribute("aria-label", "day " + day + " 내 도장");
       b.style.setProperty("--srot", (((day*53 + (p==="p1"?0:31)) % 11) - 5) * 1.1 + "deg");
       const img = document.createElement("img");
       img.src = p === "p1" ? "stamp-red.png" : "stamp-green.png";
       img.alt = "";
       img.draggable = false;
       b.appendChild(img);
-      b.addEventListener("click", (ev)=>{ ev.preventDefault(); toggle(p, day, b); });
+      b.addEventListener("click", (ev)=>{ ev.preventDefault(); tapDay(day); });
       cell.appendChild(b);
       slots[p + ":" + day] = b;
     });
@@ -334,6 +369,66 @@ header{position:relative;text-align:center;padding:44px 0 2px}
     cells[day] = cell;
     grid.appendChild(cell);
   }
+
+  /* ---------- my stamp ----------
+     one phone, one colour: the chosen stamp is the only one a tap can
+     press or lift, so the other person's marks are never touched.
+     The choice comes from ?me=red / ?me=green or from the two tiny
+     stamps above the board, and is kept in localStorage.            */
+  const meBox = document.getElementById("me");
+  const meBtns = [].slice.call(meBox.querySelectorAll(".me-btn"));
+
+  function paintMe(){
+    meBtns.forEach((b)=>{
+      const on = b.dataset.role === me;
+      b.classList.toggle("sel", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    meBox.classList.toggle("unset", !me);
+  }
+
+  function chooseMe(role){
+    if (role !== "red" && role !== "green") return;
+    me = role;
+    try{ localStorage.setItem(ME_KEY, role); }catch(e){}
+    try{
+      const u = new URL(location.href);
+      if (u.searchParams.get("me") !== role){
+        u.searchParams.set("me", role);
+        history.replaceState(null, "", u.pathname + "?" + u.searchParams.toString() + u.hash);
+      }
+    }catch(e){}
+    paintMe();
+  }
+
+  meBtns.forEach((b)=>{
+    b.addEventListener("click", (ev)=>{ ev.preventDefault(); chooseMe(b.dataset.role); });
+  });
+
+  let hintTimer = 0;
+  function hintMe(){
+    meBox.classList.remove("hint");
+    void meBox.offsetWidth;
+    meBox.classList.add("hint");
+    clearTimeout(hintTimer);
+    hintTimer = setTimeout(()=>meBox.classList.remove("hint"), 900);
+  }
+
+  function tapDay(day){
+    if (!me){ hintMe(); return; }
+    const p = me === "red" ? "p1" : "p2";
+    toggle(p, day, slots[p + ":" + day]);
+  }
+
+  (function initMe(){
+    let fromUrl = null;
+    try{ fromUrl = new URLSearchParams(location.search).get("me"); }catch(e){}
+    if (fromUrl === "red" || fromUrl === "green"){ chooseMe(fromUrl); return; }
+    let stored = null;
+    try{ stored = localStorage.getItem(ME_KEY); }catch(e){}
+    me = (stored === "red" || stored === "green") ? stored : null;
+    paintMe();
+  })();
 
   /* ---------- state ---------- */
   function isOn(p, day){
