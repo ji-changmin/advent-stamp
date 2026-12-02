@@ -15,8 +15,20 @@ December calendar (12.01 – 12.24) from their phones.
 Three columns of eight hand-drawn rounded squares, so every day is large enough to hold
 both stamps at once: the red stamp is pressed from the lower-left of a cell, the green one
 from the upper-right, and they overlap slightly the way two real stamps on paper would.
-Tap the left half of a day for the red stamp, the right half for the green one; tapping the
-same half again lifts that stamp.
+
+## Whose stamp a phone presses
+
+Each phone is one person, and that person presses only their own stamp: with red chosen, a
+tap anywhere in a day presses or lifts red and never touches the green one; with green
+chosen, the same for green. Both can land in one day and overlap.
+
+The colour is chosen in one of two ways:
+
+- a link with `?me=red` or `?me=green` (handy to give each person their own link), or
+- the two little stamps under the date — tap the one that is you. No text, no typing.
+
+The choice is kept in `localStorage` and the address bar is updated to match, so the same
+phone keeps its stamp on every visit; a link with `?me=` always wins over what was stored.
 
 ## How the two phones stay in sync
 

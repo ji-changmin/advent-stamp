@@ -83,12 +83,10 @@ header{position:relative;text-align:center;padding:44px 0 2px}
 .me-btn.sel{opacity:1;filter:none;transform:scale(1.05)}
 .me-btn.sel::before{opacity:1}
 .me-btn:active{transform:scale(.95)}
-/* before a choice is made both stay bright and breathe, so the pair reads as a choice */
-.me.unset .me-btn{opacity:1;filter:none;transform:scale(1);animation:meBreathe 2.8s ease-in-out infinite}
-.me.unset .me-btn:nth-child(2){animation-delay:.4s}
+/* before a choice is made both stay bright, so the pair reads as a choice */
+.me.unset .me-btn{opacity:1;filter:none;transform:scale(1)}
 .me.hint .me-btn{animation:meHint .42s ease-in-out 2}
-@keyframes meBreathe{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
-@keyframes meHint{0%,100%{transform:scale(1)}50%{transform:scale(1.14)}}
+@keyframes meHint{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
 
 /* header stickers */
 .jam-l{left:2px;top:0;width:31%;max-width:88px;transform:rotate(-7deg)}
@@ -428,6 +426,7 @@ header{position:relative;text-align:center;padding:44px 0 2px}
     try{ stored = localStorage.getItem(ME_KEY); }catch(e){}
     me = (stored === "red" || stored === "green") ? stored : null;
     paintMe();
+    if (!me) setTimeout(hintMe, 700);   /* one nudge, then it stays still */
   })();
 
   /* ---------- state ---------- */
