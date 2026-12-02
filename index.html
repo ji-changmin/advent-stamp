@@ -64,14 +64,14 @@ header{position:relative;text-align:center;padding:44px 0 2px}
 
 /* ---------- my stamp picker (two tiny stamps, no text) ---------- */
 .me{
-  display:flex;align-items:center;justify-content:center;gap:18px;
-  margin:9px 0 1px;
+  display:flex;align-items:center;justify-content:center;gap:22px;
+  margin:10px 0 2px;
 }
 .me-btn{
-  position:relative;width:46px;height:46px;padding:0;margin:0;border:0;
+  position:relative;width:54px;height:54px;padding:0;margin:0;border:0;
   background:none;cursor:pointer;border-radius:50%;
-  opacity:.38;filter:grayscale(.6) contrast(.95);
-  transform:scale(.92);
+  opacity:.55;filter:grayscale(.45) contrast(.96);
+  transform:scale(.94);
   transition:opacity .18s ease,filter .18s ease,transform .22s cubic-bezier(.2,1.5,.5,1);
 }
 .me-btn img{display:block;width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply;pointer-events:none}
@@ -80,7 +80,7 @@ header{position:relative;text-align:center;padding:44px 0 2px}
   background:radial-gradient(circle,rgba(255,253,245,.95) 50%,rgba(255,253,245,0) 73%);
   opacity:0;transition:opacity .18s ease;
 }
-.me-btn.sel{opacity:1;filter:none;transform:scale(1.07)}
+.me-btn.sel{opacity:1;filter:none;transform:scale(1.05)}
 .me-btn.sel::before{opacity:1}
 .me-btn:active{transform:scale(.95)}
 /* before a choice is made both stay bright and breathe, so the pair reads as a choice */
