@@ -47,11 +47,9 @@ header{position:relative;text-align:center;padding:6px 0 4px}
   font-weight:700;
   font-size:clamp(30px,10.4vw,42px);
   letter-spacing:.5px;
-  filter:drop-shadow(0 1px 0 rgba(255,255,255,.7));
 }
 .title .l{display:inline-block;transform:translateY(var(--dy,0)) rotate(var(--r,0))}
 .title .row{display:block}
-.title .gap{display:inline-block;width:.26em}
 .sub{
   margin:7px 0 0;font-weight:400;font-size:clamp(13px,4vw,16px);
   letter-spacing:2.5px;color:#7a8a6a;opacity:.95;
@@ -73,7 +71,6 @@ header{position:relative;text-align:center;padding:6px 0 4px}
 .day{
   position:relative;
   aspect-ratio:1;
-  --rot:0deg;
 }
 .day .ring{
   position:absolute;inset:0;
@@ -83,7 +80,7 @@ header{position:relative;text-align:center;padding:6px 0 4px}
   opacity:.72;
 }
 .day .num{
-  position:absolute;left:0;right:0;top:8%;
+  position:absolute;left:0;right:0;top:7%;
   text-align:center;
   font-size:12.5px;font-weight:700;line-height:1;
   color:var(--c);opacity:.85;
@@ -94,8 +91,8 @@ header{position:relative;text-align:center;padding:6px 0 4px}
 
 .slot{
   position:absolute;
-  width:44%;height:44%;
-  top:31%;
+  width:47%;height:47%;
+  top:30%;
   border:0;padding:0;margin:0;background:none;
   border-radius:50%;
   display:grid;place-items:center;
@@ -103,7 +100,7 @@ header{position:relative;text-align:center;padding:6px 0 4px}
 }
 .slot::after{
   content:"";position:absolute;inset:0;border-radius:50%;
-  border:1.2px dotted rgba(150,128,94,.34);
+  border:1.2px dotted rgba(150,128,94,.30);
 }
 .slot.on::after{display:none}
 .slot img{
@@ -114,8 +111,8 @@ header{position:relative;text-align:center;padding:6px 0 4px}
   transition:opacity .12s ease-out, transform .18s cubic-bezier(.2,1.5,.5,1);
 }
 .slot.on img{opacity:1;transform:scale(1) rotate(var(--srot))}
-.s1{left:2.5%;z-index:1}
-.s2{right:2.5%;z-index:2}
+.s1{left:1.5%;z-index:1}
+.s2{right:1.5%;z-index:2}
 
 @keyframes thump{
   0%{transform:scale(1.45) rotate(var(--srot))}
@@ -128,19 +125,19 @@ header{position:relative;text-align:center;padding:6px 0 4px}
 <body>
 <div class="wrap">
   <header>
-    <svg class="doodle" width="30" height="30" viewBox="0 0 40 40" style="left:-2px;top:2px;transform:rotate(-12deg)">
+    <svg class="doodle" width="30" height="30" viewBox="0 0 40 40" style="left:-2px;top:2px;transform:rotate(-12deg)" aria-hidden="true">
       <g fill="none" stroke="#7d9bc4" stroke-width="2" stroke-linecap="round" opacity=".75">
         <path d="M20 4v32M6.2 12.2l27.6 15.6M33.8 12.2L6.2 27.8"/>
         <path d="M20 9l-3 3M20 9l3 3M20 31l-3-3M20 31l3-3M10.5 16.5l-.6 4.2M10.5 16.5l4.2-.6M29.5 23.5l.6-4.2M29.5 23.5l-4.2.6M15 11l-.3 3.4M25 29l.3-3.4"/>
       </g>
     </svg>
-    <svg class="doodle" width="26" height="26" viewBox="0 0 40 40" style="right:0;top:6px;transform:rotate(10deg)">
+    <svg class="doodle" width="26" height="26" viewBox="0 0 40 40" style="right:0;top:6px;transform:rotate(10deg)" aria-hidden="true">
       <path d="M20 3l4.6 10.4 11.4 1-8.6 7.6 2.5 11.2L20 27.7 10.1 33.2l2.5-11.2L4 14.4l11.4-1z" fill="none" stroke="#d8a83c" stroke-width="2" stroke-linejoin="round"/>
     </svg>
 
-    <h1 class="title">
-      <span class="row" id="t1"></span>
-      <span class="row" id="t2"></span>
+    <h1 class="title" aria-label="Advent Calendar">
+      <span class="row" id="t1" aria-hidden="true"></span>
+      <span class="row" id="t2" aria-hidden="true"></span>
     </h1>
     <p class="sub">12.01 &nbsp;–&nbsp; 12.24</p>
   </header>
@@ -154,20 +151,22 @@ header{position:relative;text-align:center;padding:6px 0 4px}
 (function(){
   "use strict";
 
-  /* ---------- shared store ---------- */
-  const STORE = {
-    p1: { url:"https://api.restful-api.dev/objects/ff808181a2289a8e01a235188c084a87", name:"advent-stamp-p1-ca9b478d945f" },
-    p2: { url:"https://api.restful-api.dev/objects/ff808181a2289a8e01a235188d334a88", name:"advent-stamp-p2-ca9b478d945f" }
-  };
-  const CACHE_KEY = "advent-stamp-cache-v1";
+  /* ------------------------------------------------------------------
+     shared store: ntfy (public pub/sub, no account)
+     every publish carries the whole board with a timestamp per slot,
+     so two phones merge simply by keeping the newer timestamp.
+     ------------------------------------------------------------------ */
+  const NTFY  = "https://ntfy.sh";
+  const TOPIC = "advstamp-7f3c9a51d2e84b60";
+  const LS_KEY = "advent-stamp-v2";
+  const DAYS = 24;
 
-  const state = { p1:new Set(), p2:new Set() };
-  const busy  = { p1:0, p2:0 };          /* writes in flight  */
-  const chain = { p1:Promise.resolve(), p2:Promise.resolve() };
-  let lastSnapshot = { p1:"", p2:"" };
+  let S = { p1:{}, p2:{} };      /* day -> {o:0|1, t:ms} */
+  let lastSeen = 0;              /* newest ntfy message time we merged */
+  let publishing = false;
+  let publishAgain = false;
 
   /* ---------- title ---------- */
-  const word1 = "ADVENT", word2 = "CALENDAR";
   const red = "#cf3b3f", green = "#2d7a47";
   function buildTitle(el, word, offset){
     el.innerHTML = "";
@@ -181,17 +180,17 @@ header{position:relative;text-align:center;padding:6px 0 4px}
       el.appendChild(s);
     });
   }
-  buildTitle(document.getElementById("t1"), word1, 0);
-  buildTitle(document.getElementById("t2"), word2, 1);
+  buildTitle(document.getElementById("t1"), "ADVENT", 0);
+  buildTitle(document.getElementById("t2"), "CALENDAR", 1);
 
   /* ---------- grid ---------- */
   const COLORS = ["#cf3b3f","#2d7a47","#4d6fad","#d29a32"];
-  const DAY_COLOR = [1,2,3,4, 2,1,4,2, 3,2,1,3, 1,2,3,4, 2,1,4,2, 3,2,1,3]; /* 1-based index into COLORS */
+  const DAY_COLOR = [1,2,3,4, 2,1,4,2, 3,2,1,3, 1,2,3,4, 2,1,4,2, 3,2,1,3];
   const grid = document.getElementById("grid");
-  const slots = {};      /* key "p1:5" -> {el, img} */
+  const slots = {};
   const cells = {};
 
-  for (let day = 1; day <= 24; day++){
+  for (let day = 1; day <= DAYS; day++){
     const c = COLORS[DAY_COLOR[day-1]-1];
     const cell = document.createElement("div");
     cell.className = "day";
@@ -201,7 +200,6 @@ header{position:relative;text-align:center;padding:6px 0 4px}
 
     const ring = document.createElement("div");
     ring.className = "ring";
-
     const num = document.createElement("div");
     num.className = "num";
     num.textContent = String(day);
@@ -215,18 +213,12 @@ header{position:relative;text-align:center;padding:6px 0 4px}
       b.className = "slot " + (p === "p1" ? "s1" : "s2");
       b.setAttribute("aria-label", "day " + day + " player " + (p === "p1" ? "1" : "2"));
       b.style.setProperty("--srot", (((day*53 + (p==="p1"?0:31)) % 11) - 5) * 1.1 + "deg");
-
       const img = document.createElement("img");
       img.src = p === "p1" ? "stamp-red.png" : "stamp-green.png";
       img.alt = "";
       img.draggable = false;
       b.appendChild(img);
-
-      b.addEventListener("click", (ev)=>{
-        ev.preventDefault();
-        toggle(p, day, b);
-      });
-
+      b.addEventListener("click", (ev)=>{ ev.preventDefault(); toggle(p, day, b); });
       cell.appendChild(b);
       slots[p + ":" + day] = b;
     });
@@ -235,151 +227,141 @@ header{position:relative;text-align:center;padding:6px 0 4px}
     grid.appendChild(cell);
   }
 
-  /* ---------- render ---------- */
-  function render(changed){
+  /* ---------- state ---------- */
+  function isOn(p, day){
+    const e = S[p][day];
+    return !!(e && e.o === 1);
+  }
+
+  function setSlot(p, day, o, t){
+    const cur = S[p][day];
+    if (cur && cur.t >= t) return false;
+    S[p][day] = { o: o ? 1 : 0, t: t };
+    return true;
+  }
+
+  function payload(){
+    const out = { v:1, p1:{}, p2:{} };
     for (const p of ["p1","p2"]){
-      for (let day = 1; day <= 24; day++){
-        const b = slots[p+":"+day];
-        const on = state[p].has(day);
-        const was = b.classList.contains("on");
-        b.classList.toggle("on", on);
-        if (on && !was && changed && changed[p] && changed[p].has(day)){
-          b.classList.remove("thump");
-          void b.offsetWidth;
-          b.classList.add("thump");
-          setTimeout(()=>b.classList.remove("thump"), 340);
-        } else if (!on){
-          b.classList.remove("thump");
-        }
+      for (const k in S[p]) out[p][k] = S[p][k].o ? 1 : 0;
+    }
+    return JSON.stringify(out);
+  }
+
+  /* merged view → include timestamps is not needed remotely, only o;
+     but a publish must keep local timestamps. Messages carry only o,
+     so a remote entry is stamped with the message time. */
+  function applyRemote(obj, t){
+    let changed = false;
+    for (const p of ["p1","p2"]){
+      const src = obj[p];
+      if (!src) continue;
+      for (const k in src){
+        const day = parseInt(k, 10);
+        if (!(day >= 1 && day <= DAYS)) continue;
+        const o = src[k] ? 1 : 0;
+        const cur = S[p][day];
+        if (!cur){ S[p][day] = { o:o, t:t }; changed = true; }
+        else if (cur.o !== o && t > cur.t){ cur.o = o; cur.t = t; changed = true; }
+        else if (t > cur.t){ cur.t = t; }        /* same content: just move the clock */
       }
     }
-    for (let day = 1; day <= 24; day++){
-      const both = state.p1.has(day) && state.p2.has(day);
-      cells[day].classList.toggle("both", both);
+    return changed;
+  }
+
+  function render(){
+    for (const p of ["p1","p2"]){
+      for (let day = 1; day <= DAYS; day++){
+        slots[p+":"+day].classList.toggle("on", isOn(p, day));
+      }
+    }
+    for (let day = 1; day <= DAYS; day++){
+      cells[day].classList.toggle("both", isOn("p1", day) && isOn("p2", day));
     }
   }
 
-  function snapshot(){ return { p1:[...state.p1].sort((a,b)=>a-b), p2:[...state.p2].sort((a,b)=>a-b) }; }
-
-  function saveCache(){
-    try{ localStorage.setItem(CACHE_KEY, JSON.stringify(snapshot())); }catch(e){}
+  /* ---------- local cache ---------- */
+  function save(){
+    try{ localStorage.setItem(LS_KEY, JSON.stringify(S)); }catch(e){}
   }
-  function loadCache(){
+  function load(){
     try{
-      const raw = localStorage.getItem(CACHE_KEY);
-      if(!raw) return false;
+      const raw = localStorage.getItem(LS_KEY);
+      if(!raw) return;
       const d = JSON.parse(raw);
-      if(Array.isArray(d.p1)) state.p1 = new Set(d.p1);
-      if(Array.isArray(d.p2)) state.p2 = new Set(d.p2);
-      return true;
-    }catch(e){ return false; }
+      for (const p of ["p1","p2"]){
+        if (!d[p]) continue;
+        for (const k in d[p]){
+          const day = parseInt(k,10), e = d[p][k];
+          if (day >= 1 && day <= DAYS && e && typeof e.t === "number") S[p][day] = { o: e.o ? 1 : 0, t: e.t };
+        }
+      }
+    }catch(e){}
   }
 
-  /* ---------- network ---------- */
-  async function readPlayer(p){
-    const res = await fetch(STORE[p].url + "?nocache=" + Date.now(), {cache:"no-store"});
-    if(!res.ok) throw new Error("read " + res.status);
-    const obj = await res.json();
-    const days = (obj && obj.data && Array.isArray(obj.data.days)) ? obj.data.days : [];
-    return days.filter(d=>Number.isInteger(d) && d>=1 && d<=24);
-  }
-
-  async function pull(){
-    const results = await Promise.allSettled([readPlayer("p1"), readPlayer("p2")]);
-    const changed = {};
-    results.forEach((r, i)=>{
-      const p = i === 0 ? "p1" : "p2";
-      if(r.status !== "fulfilled") return;
-      if(busy[p] > 0) return;                 /* don't clobber a write in flight */
-      const next = r.value;
-      const sig = next.join(",");
-      if(sig === lastSnapshot[p]) return;
-      const before = state[p];
-      const diff = new Set();
-      next.forEach(d=>{ if(!before.has(d)) diff.add(d); });
-      state[p] = new Set(next);
-      lastSnapshot[p] = sig;
-      changed[p] = diff;
+  /* ---------- publish ---------- */
+  function publish(){
+    if (publishing){ publishAgain = true; return; }
+    publishing = true;
+    fetch(NTFY + "/" + TOPIC, {
+      method:"POST",
+      headers:{"Content-Type":"text/plain; charset=utf-8"},
+      body: payload(),
+      cache:"no-store"
+    }).catch(()=>{}).then(()=>{
+      publishing = false;
+      if (publishAgain){ publishAgain = false; publish(); }
     });
-    if(Object.keys(changed).length){
-      render(changed);
-      saveCache();
-    } else {
-      render();
-    }
   }
 
+  /* ---------- read ---------- */
+  function pull(all){
+    const since = all ? "all" : Math.max(0, lastSeen - 2);
+    const url = NTFY + "/" + TOPIC + "/json?poll=1&since=" + since;
+    return fetch(url, {cache:"no-store"}).then(r=>{
+      if(!r.ok) throw new Error("pull " + r.status);
+      return r.text();
+    }).then(txt=>{
+      let changed = false;
+      txt.split("\n").forEach(line=>{
+        line = line.trim();
+        if(!line) return;
+        let m;
+        try{ m = JSON.parse(line); }catch(e){ return; }
+        if (m.event !== "message" || !m.message) return;
+        if (typeof m.time === "number" && m.time > lastSeen) lastSeen = m.time;
+        let obj;
+        try{ obj = JSON.parse(m.message); }catch(e){ return; }
+        if (!obj || obj.v !== 1) return;
+        if (applyRemote(obj, (m.time || 0) * 1000)) changed = true;
+      });
+      if (changed){ render(); save(); publish(); }   /* spread what we learned */
+      return changed;
+    }).catch(()=> false);
+  }
+
+  /* ---------- tap ---------- */
   function toggle(p, day, el){
-    const on = !state[p].has(day);
-    if(on) state[p].add(day); else state[p].delete(day);
+    const on = !isOn(p, day);
+    setSlot(p, day, on, Date.now());
+    render(); save(); publish();
+    el.classList.remove("thump");
+    void el.offsetWidth;
     el.classList.add("thump");
     setTimeout(()=>el.classList.remove("thump"), 340);
-    render();
-    saveCache();
-    queueWrite(p, day, on);
-  }
-
-  function queueWrite(p, day, on){
-    busy[p]++;
-    chain[p] = chain[p].then(async ()=>{
-      try{
-        const days = new Set(await readPlayer(p));
-        if(on) days.add(day); else days.delete(day);
-        const arr = [...days].sort((a,b)=>a-b);
-        const res = await fetch(STORE[p].url, {
-          method:"PUT",
-          headers:{"Content-Type":"application/json"},
-          body: JSON.stringify({ name: STORE[p].name, data: { days: arr } })
-        });
-        if(!res.ok) throw new Error("write " + res.status);
-        const obj = await res.json();
-        const saved = (obj && obj.data && Array.isArray(obj.data.days)) ? obj.data.days : arr;
-        state[p] = new Set(saved.filter(d=>Number.isInteger(d)));
-        lastSnapshot[p] = [...state[p]].sort((a,b)=>a-b).join(",");
-        saveCache();
-        render();
-      }catch(err){
-        /* a second try, once, after a short pause */
-        try{
-          await new Promise(r=>setTimeout(r, 1800));
-          const days = new Set(await readPlayer(p));
-          if(on) days.add(day); else days.delete(day);
-          const arr = [...days].sort((a,b)=>a-b);
-          const res = await fetch(STORE[p].url, {
-            method:"PUT",
-            headers:{"Content-Type":"application/json"},
-            body: JSON.stringify({ name: STORE[p].name, data: { days: arr } })
-          });
-          if(!res.ok) throw new Error("write " + res.status);
-          const obj = await res.json();
-          const saved = (obj && obj.data && Array.isArray(obj.data.days)) ? obj.data.days : arr;
-          state[p] = new Set(saved.filter(d=>Number.isInteger(d)));
-          lastSnapshot[p] = [...state[p]].sort((a,b)=>a-b).join(",");
-          saveCache();
-          render();
-        }catch(e){
-          /* leave the local view as it is; the next pull reconciles it */
-        }
-      }finally{
-        busy[p]--;
-      }
-    });
   }
 
   /* ---------- boot ---------- */
-  loadCache();
+  load();
   render();
-  pull();
+  pull(true).then(()=>{ publish(); });
 
-  let timer = setInterval(()=>{
-    if(document.visibilityState === "visible") pull();
-  }, 5000);
-
+  setInterval(()=>{ if (document.visibilityState === "visible") pull(false); }, 5000);
   document.addEventListener("visibilitychange", ()=>{
-    if(document.visibilityState === "visible") pull();
+    if (document.visibilityState === "visible") pull(false);
   });
-  window.addEventListener("pageshow", ()=>{ pull(); });
-  window.addEventListener("online", ()=>{ pull(); });
+  window.addEventListener("pageshow", ()=>{ pull(false); });
+  window.addEventListener("online", ()=>{ pull(false); });
 })();
 </script>
 </body>
