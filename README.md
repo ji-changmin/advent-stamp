@@ -7,8 +7,33 @@ December calendar (12.01 – 12.24) from their phones.
 - `stamp-red.png`, `stamp-green.png` — crayon stamps, one per player
 - `deco-*.png` — hand-drawn crayon stickers cut out of the source calendar
   (four gingham-lid jam jars, trees, holly, berry sprigs, snowflakes, stars)
+- `bg-night.webp` — the starry winter-night sky behind everything
+- `cabin-roof.webp` — the snow-laden log-cabin roof that caps the board
+  (fairy lights, wreath, chimney smoke, icicles)
+- `deco-tree-lights.webp`, `deco-gift-red.webp`, `deco-gift-green.webp`,
+  `deco-snowman.webp`, `deco-gingerbread.webp`, `deco-candy-cane.webp`,
+  `deco-pine.webp`, `deco-moon.webp`, `deco-wreath.webp`,
+  `deco-snowbank-a.webp`, `deco-snowbank-b.webp` — the crayon Christmas pieces
+  in the yard under the board and in the sky
 - `gaegu-*.woff2` — handwritten web font (SIL Open Font License)
 - `icon-180.png` — home-screen icon
+- `tools/` — the scripts that made the art: `cut_night.py` lifts a generated
+  drawing off its flat navy backdrop, `build_assets.py` resizes it to about
+  twice its display size and writes WebP, `template.html` + `app.js` +
+  `make_index.py` assemble `index.html`
+
+## The winter-night cabin
+
+The page is one scene: a dark navy sky of hand-drawn stars with snow drifting down
+(two slow CSS layers, `pointer-events: none`, off under `prefers-reduced-motion`),
+a warm glowing crescent moon, the title in crayon red and green, then the cabin.
+The snow-covered roof sits on top of the board, so the calendar reads as the paper
+pinned to the cabin wall — the wall is the board's wooden frame, and the sheet
+inside stays the same warm cream as before so every day and both stamps stay clear.
+Below the board the cabin stands in a snowy yard: a lit tree, a wrapped gift in red
+and one in green, a snowman, a gingerbread man, a candy cane, a snowy pine, a
+wreath and two of the gingham-lid jam jars. Every decoration is a sticker with
+`pointer-events: none`, so nothing can cover or steal a stamp tap.
 
 ## The board
 
