@@ -10,6 +10,10 @@
 </style>
 </head>
 <body>
-<div class="stage"><iframe src="index.html" title="preview"></iframe></div>
+<div class="stage"><iframe id="f" src="index.html" title="preview"></iframe></div>
+<script>
+  var cb = new URLSearchParams(location.search).get("cb") || Date.now();
+  document.getElementById("f").src = "index.html?cb=" + encodeURIComponent(cb);
+</script>
 </body>
 </html>
