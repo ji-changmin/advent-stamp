@@ -21,11 +21,9 @@ const MAX_BODY = 64 * 1024;
  * runtime, so the event carries them in and connectLambda loads them. It has
  * to happen inside the request and before the store is opened. */
 function store() {
-  try {
-    return getStore({ name: STORE, consistency: "strong" });
-  } catch (e) {
-    return getStore(STORE);
-  }
+  /* the Lambda compatibility environment has no uncachedEdgeURL, so the store
+     is opened with the default consistency rather than "strong" */
+  return getStore(STORE);
 }
 
 function empty() {
