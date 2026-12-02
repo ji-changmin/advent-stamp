@@ -1,0 +1,32 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>diag</title>
+<style>body{font:14px monospace;white-space:pre-wrap;padding:16px}</style></head>
+<body><pre id="o">running…</pre>
+<script>
+const ID = "ff808181a2289a8e01a235188d334a88";
+const URL = "https://api.restful-api.dev/objects/" + ID;
+const NAME = "advent-stamp-p2-ca9b478d945f";
+const out = [];
+function log(x){ out.push(x); document.getElementById("o").textContent = out.join("\n"); }
+async function timed(label, fn){
+  const t = performance.now();
+  try{
+    const r = await fn();
+    log(label + " -> " + r.status + " " + r.ok + " in " + Math.round(performance.now()-t) + "ms :: " + (await r.text()).slice(0,160));
+    return r;
+  }catch(e){
+    log(label + " -> THREW " + e.name + ": " + e.message + " in " + Math.round(performance.now()-t) + "ms");
+    return null;
+  }
+}
+(async()=>{
+  log("origin: " + location.origin);
+  log("online: " + navigator.onLine);
+  await timed("GET", ()=>fetch(URL + "?t=" + Date.now(), {cache:"no-store"}));
+  await timed("PUT", ()=>fetch(URL, {method:"PUT", headers:{"Content-Type":"application/json"}, body: JSON.stringify({name:NAME, data:{days:[9]}})}));
+  await timed("GET after", ()=>fetch(URL + "?t=" + Date.now(), {cache:"no-store"}));
+  await timed("PUT restore", ()=>fetch(URL, {method:"PUT", headers:{"Content-Type":"application/json"}, body: JSON.stringify({name:NAME, data:{days:[]}})}));
+  log("done");
+})();
+</script>
+</body></html>
