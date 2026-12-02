@@ -146,7 +146,9 @@ header::before{
 
 .board{
   position:relative;
-  z-index:3;
+  /* above the snowy yard (z-index 2) so the candy cane, gingerbread and holly
+     hanging off the bottom edge are never clipped by the snowbank */
+  z-index:5;
   padding:14px;
   border-radius:9px 9px 28px 28px;
   background:
@@ -238,13 +240,18 @@ header::before{
 
 /* ---------- snowy yard ---------- */
 .ground{
-  position:relative;z-index:4;height:298px;margin:-8px -8px 0;pointer-events:none;
-  background:linear-gradient(180deg,#fbf4e2 0%,#f7eeda 26%,#f2e7cf 62%,#efe3c9 100%);
+  position:relative;z-index:2;height:298px;margin:-8px -8px 0;pointer-events:none;
+  /* no fill of its own: everything above the snow ridge must stay open so the
+     night sky and the falling snow show through. The two banks tile the yard
+     below the ridge with their own opaque snow. */
+  background:none;
 }
-.bank{position:absolute;left:0;width:100%;display:block}
+.bank{position:absolute;left:0;width:100%;height:auto;display:block}
 .bank.front{filter:drop-shadow(0 -5px 6px rgba(120,124,155,.28))}
-.bank.back{bottom:142px;z-index:1}
-.bank.front{bottom:0;z-index:7}
+/* fixed heights, top-anchored: both banks keep covering the yard edge to edge
+   at every phone width, so no sky sliver can open between the two ridges */
+.bank.back{top:38px;height:150px;z-index:1}
+.bank.front{top:150px;height:148px;z-index:7}
 
 .g-tree{left:-6px;bottom:112px;width:106px;z-index:2}
 .g-pine{right:1%;bottom:134px;width:76px;z-index:2}
