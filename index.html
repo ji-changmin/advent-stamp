@@ -390,10 +390,14 @@ header{position:relative;text-align:center;padding:44px 0 2px}
     me = role;
     try{ localStorage.setItem(ME_KEY, role); }catch(e){}
     try{
+      /* the link someone was given is only an entry point: once a choice is
+         made here, drop ?me= so the address bar never hands this colour to
+         whoever the page is passed on to next */
       const u = new URL(location.href);
-      if (u.searchParams.get("me") !== role){
-        u.searchParams.set("me", role);
-        history.replaceState(null, "", u.pathname + "?" + u.searchParams.toString() + u.hash);
+      if (u.searchParams.has("me")){
+        u.searchParams.delete("me");
+        const q = u.searchParams.toString();
+        history.replaceState(null, "", u.pathname + (q ? "?" + q : "") + u.hash);
       }
     }catch(e){}
     paintMe();

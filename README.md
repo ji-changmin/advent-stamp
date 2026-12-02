@@ -27,8 +27,9 @@ The colour is chosen in one of two ways:
 - a link with `?me=red` or `?me=green` (handy to give each person their own link), or
 - the two little stamps under the date — tap the one that is you. No text, no typing.
 
-The choice is kept in `localStorage` and the address bar is updated to match, so the same
-phone keeps its stamp on every visit; a link with `?me=` always wins over what was stored.
+The choice is kept in `localStorage`, so the same phone keeps its stamp on every visit; a
+link with `?me=` wins over what was stored, and is cleared from the address bar as soon as
+the person picks, so passing the page on never passes on a colour by accident.
 
 ## How the two phones stay in sync
 
