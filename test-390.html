@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>390 test</title>
+<style>
+  html,body{margin:0;padding:0;background:#e9e2d2;height:100%}
+  .stage{display:flex;justify-content:center;padding:0}
+  iframe{width:390px;height:844px;border:0;background:#fbf2de;display:block}
+</style>
+</head>
+<body>
+<div class="stage"><iframe id="f" src="index.html" title="preview"></iframe></div>
+<script>
+  var cb = new URLSearchParams(location.search).get("cb") || Date.now();
+  document.getElementById("f").src = "index.html?cb=" + encodeURIComponent(cb);
+</script>
+</body>
+</html>
