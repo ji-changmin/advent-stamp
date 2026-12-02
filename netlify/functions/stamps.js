@@ -16,6 +16,7 @@ const DAYS = 24;
 const STORE = "advent-stamp";
 const KEY = "board-v1";
 const MAX_BODY = 64 * 1024;
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 /* Lambda-compatibility handlers are not given the Blobs credentials by the
  * runtime, so the event carries them in and connectLambda loads them. It has
@@ -33,6 +34,7 @@ function empty() {
 /* only the days 1..24 of the two people, each as {o:0|1, t:ms} */
 function clean(raw) {
   const out = empty();
+  const now = Date.now();
   if (!raw || typeof raw !== "object") return out;
   for (const p of ["p1", "p2"]) {
     const src = raw[p];
@@ -42,8 +44,12 @@ function clean(raw) {
       if (!(day >= 1 && day <= DAYS) || String(day) !== String(k).trim()) continue;
       const e = src[k] || {};
       const o = (e.o === 1 || e.o === true || e.o === "1") ? 1 : 0;
-      const t = Number(e.t);
-      out[p][day] = { o: o, t: (isFinite(t) && t > 0) ? Math.floor(t) : 0 };
+      let t = Number(e.t);
+      if (!isFinite(t) || t < 0) t = 0;
+      t = Math.floor(t);
+      /* a phone whose clock is far ahead must not freeze a day for years */
+      if (t > now + DAY_MS) t = now;
+      out[p][day] = { o: o, t: t };
     }
   }
   const u = Number(raw.updated);
