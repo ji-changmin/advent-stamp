@@ -69,7 +69,7 @@ header{position:relative;text-align:center;padding:44px 0 2px}
 .hdr-snow-b{right:30%;top:6px;width:19px;transform:rotate(-10deg);opacity:.85}
 .hdr-star-a{right:22%;top:0;width:17px;transform:rotate(-12deg)}
 .hdr-star-b{left:23%;top:34px;width:14px;transform:rotate(14deg);opacity:.9}
-.hdr-holly{left:-6px;bottom:-6px;width:46px;transform:rotate(-18deg)}
+.hdr-berry{left:-7px;bottom:-10px;width:42px;transform:rotate(-14deg)}
 .hdr-tree{right:-6px;bottom:-10px;width:40px;transform:rotate(6deg)}
 
 /* ---------- board ---------- */
@@ -140,17 +140,29 @@ header{position:relative;text-align:center;padding:44px 0 2px}
 .s2{right:0;z-index:3}
 .s2 img{right:-9%;top:-9%}
 
-/* board edge stickers */
+/* board edge stickers — corners carry the big pieces, the four sides
+   keep a trail of small ones on the gingham ribbon */
 .bd-holly-tl{left:-13px;top:-16px;width:54px;transform:rotate(-12deg);z-index:5}
 .bd-holly-tr{right:-14px;top:-12px;width:52px;transform:rotate(14deg) scaleX(-1);z-index:5}
 .bd-tree-bl{left:-15px;bottom:-14px;width:52px;transform:rotate(4deg);z-index:5}
 .bd-tree-br{right:-14px;bottom:-16px;width:56px;transform:rotate(-5deg) scaleX(-1);z-index:5}
-.bd-snow-l{left:-11px;top:42%;width:24px;transform:rotate(-14deg);z-index:5}
-.bd-snow-r{right:-11px;top:30%;width:22px;transform:rotate(10deg);z-index:5}
-.bd-star-l{left:-8px;top:18%;width:17px;transform:rotate(8deg);z-index:5}
-.bd-star-r{right:-7px;bottom:24%;width:18px;transform:rotate(-8deg);z-index:5}
-.bd-berry-t{right:16%;top:-15px;width:40px;transform:rotate(6deg);z-index:5}
-.bd-berry-b{left:20%;bottom:-14px;width:38px;transform:rotate(-8deg);z-index:5}
+.bd-berry-t{right:19%;top:-16px;width:40px;transform:rotate(6deg);z-index:5}
+.bd-star-t{left:36%;top:-13px;width:20px;transform:rotate(-10deg);z-index:5}
+.bd-berry-b{left:21%;bottom:-13px;width:36px;transform:rotate(-8deg);z-index:5}
+.bd-star-b{right:36%;bottom:-12px;width:18px;transform:rotate(9deg);z-index:5}
+/* left side, top to bottom */
+.bd-l1{left:-11px;top:13%;width:23px;transform:rotate(-14deg);z-index:5}
+.bd-l2{left:-13px;top:27%;width:41px;transform:rotate(8deg);z-index:5}
+.bd-l3{left:-8px;top:46%;width:18px;transform:rotate(8deg);z-index:5}
+.bd-l4{left:-12px;top:61%;width:38px;transform:rotate(-10deg);z-index:5}
+.bd-l5{left:-8px;top:79%;width:19px;transform:rotate(12deg);z-index:5}
+/* right side, top to bottom */
+.bd-r1{right:-8px;top:11%;width:19px;transform:rotate(-8deg);z-index:5}
+.bd-r2{right:-13px;top:25%;width:40px;transform:rotate(-6deg) scaleX(-1);z-index:5}
+.bd-r3{right:-11px;top:43%;width:23px;transform:rotate(10deg);z-index:5}
+.bd-r4{right:-8px;top:60%;width:17px;transform:rotate(-12deg);z-index:5}
+.bd-r5{right:-11px;top:74%;width:22px;transform:rotate(-8deg);z-index:5}
+.bd-r6{right:-9px;top:87%;width:24px;transform:rotate(9deg);z-index:5}
 
 /* ---------- footer ---------- */
 .foot{
@@ -190,7 +202,7 @@ header{position:relative;text-align:center;padding:44px 0 2px}
     <span class="d hdr-star-b" aria-hidden="true"><img src="deco-star-a.png" alt=""></span>
     <span class="d jam-l" aria-hidden="true"><img src="deco-jam-strawberry.png" alt=""></span>
     <span class="d jam-r" aria-hidden="true"><img src="deco-jam-cherry.png" alt=""></span>
-    <span class="d hdr-holly" aria-hidden="true"><img src="deco-holly-left.png" alt=""></span>
+    <span class="d hdr-berry" aria-hidden="true"><img src="deco-berry-left.png" alt=""></span>
     <span class="d hdr-tree" aria-hidden="true"><img src="deco-tree-tiny.png" alt=""></span>
 
     <h1 class="title" aria-label="Advent Calendar">
@@ -202,14 +214,26 @@ header{position:relative;text-align:center;padding:44px 0 2px}
 
   <div class="board">
     <span class="d bd-holly-tl" aria-hidden="true"><img src="deco-holly-left.png" alt=""></span>
+    <span class="d bd-star-t" aria-hidden="true"><img src="deco-star-b.png" alt=""></span>
     <span class="d bd-berry-t" aria-hidden="true"><img src="deco-berry-bottom.png" alt=""></span>
     <span class="d bd-holly-tr" aria-hidden="true"><img src="deco-holly-right.png" alt=""></span>
-    <span class="d bd-star-l" aria-hidden="true"><img src="deco-star-b.png" alt=""></span>
-    <span class="d bd-snow-l" aria-hidden="true"><img src="deco-snow-b.png" alt=""></span>
-    <span class="d bd-snow-r" aria-hidden="true"><img src="deco-snow-d.png" alt=""></span>
-    <span class="d bd-star-r" aria-hidden="true"><img src="deco-star-c.png" alt=""></span>
+
+    <span class="d bd-l1" aria-hidden="true"><img src="deco-snow-b.png" alt=""></span>
+    <span class="d bd-l2" aria-hidden="true"><img src="deco-berry-left.png" alt=""></span>
+    <span class="d bd-l3" aria-hidden="true"><img src="deco-star-c.png" alt=""></span>
+    <span class="d bd-l4" aria-hidden="true"><img src="deco-holly-small.png" alt=""></span>
+    <span class="d bd-l5" aria-hidden="true"><img src="deco-star-d.png" alt=""></span>
+
+    <span class="d bd-r1" aria-hidden="true"><img src="deco-star-a.png" alt=""></span>
+    <span class="d bd-r2" aria-hidden="true"><img src="deco-berry-right.png" alt=""></span>
+    <span class="d bd-r3" aria-hidden="true"><img src="deco-snow-d.png" alt=""></span>
+    <span class="d bd-r4" aria-hidden="true"><img src="deco-star-b.png" alt=""></span>
+    <span class="d bd-r5" aria-hidden="true"><img src="deco-snow-e.png" alt=""></span>
+    <span class="d bd-r6" aria-hidden="true"><img src="deco-snow-c.png" alt=""></span>
+
+    <span class="d bd-berry-b" aria-hidden="true"><img src="deco-berry-bottom.png" alt=""></span>
+    <span class="d bd-star-b" aria-hidden="true"><img src="deco-star-c.png" alt=""></span>
     <span class="d bd-tree-bl" aria-hidden="true"><img src="deco-tree-mid.png" alt=""></span>
-    <span class="d bd-berry-b" aria-hidden="true"><img src="deco-berry-tiny.png" alt=""></span>
     <span class="d bd-tree-br" aria-hidden="true"><img src="deco-tree-right.png" alt=""></span>
 
     <div class="panel">
