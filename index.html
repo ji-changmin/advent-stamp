@@ -76,6 +76,11 @@ body{
 @keyframes twinkle{0%,100%{opacity:.45;transform:scale(.9)}50%{opacity:1;transform:scale(1.06)}}
 @keyframes moonGlow{0%,100%{filter:drop-shadow(0 0 13px rgba(255,208,130,.5))}50%{filter:drop-shadow(0 0 22px rgba(255,214,140,.8))}}
 @keyframes snowFar{from{background-position:0 0}to{background-position:0 214px}}
+@keyframes goldGlow{
+  0%,100%{box-shadow:0 0 0 2px rgba(205,152,44,.9), 0 0 0 3.2px rgba(255,235,175,.34), 0 0 8px 1px rgba(255,196,92,.42), 0 0 16px 3px rgba(255,168,60,.16), inset 0 2px 3px rgba(255,255,255,.95), inset 0 -6px 12px rgba(196,140,50,.28)}
+  50%{box-shadow:0 0 0 2px rgba(214,160,48,.98), 0 0 0 3.8px rgba(255,240,186,.6), 0 0 14px 2px rgba(255,206,106,.72), 0 0 26px 7px rgba(255,176,66,.28), inset 0 2px 3px rgba(255,255,255,.95), inset 0 -6px 12px rgba(196,140,50,.28)}
+}
+@keyframes sparkTwinkle{0%,100%{opacity:.55;transform:scale(.94)}50%{opacity:1;transform:scale(1.05)}}
 @keyframes snowNear{from{background-position:0 0}to{background-position:0 290px}}
 @media (prefers-reduced-motion:reduce){
   .snowfall i,.hdr-star-a,.hdr-star-b,.moon{animation:none}
@@ -190,7 +195,58 @@ header::before{
   z-index:4;
   transform:rotate(var(--tro));
 }
-.day.both .ring{opacity:.95;border-color:#c9a34a;border-width:2.4px}
+/* ---------- a day both of us stamped: warm gold finish ----------
+   the cell turns to cream-gold paper, gets a soft gold halo that breathes,
+   the two stamps lean in towards each other on a warm seal, and a few tiny
+   gold sparkles sit in the corners. Nothing here touches the state — the
+   .both class is simply set while p1 and p2 are both pressed, so lifting
+   either stamp puts the plain paper cell back at once. */
+.day.both{--spark:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 1.4c.95 5.55 4.1 8.7 9.65 9.65C16.1 12 12.95 15.15 12 20.7 11.05 15.15 7.9 12 2.35 11.05 7.9 10.1 11.05 6.95 12 1.4z' fill='%23fff4c9' stroke='%23e3ad3f' stroke-width='1.2'/></svg>")}
+.day.both::before{
+  content:"";position:absolute;inset:-2px;z-index:0;
+  border-radius:26% 23% 28% 24%/24% 28% 23% 26%;
+  transform:rotate(var(--rot));
+  background:
+    radial-gradient(circle at 28% 18%, #fffdf0 0 10%, #fff3cd 34%, #ffe3a2 58%, #ffd684 78%, #f0c268 100%);
+  box-shadow:
+    0 0 0 2px rgba(205,152,44,.95),
+    0 0 0 3.4px rgba(255,235,175,.4),
+    0 0 10px 1px rgba(255,196,92,.55),
+    0 0 20px 4px rgba(255,168,60,.2),
+    inset 0 2px 3px rgba(255,255,255,.95),
+    inset 0 -6px 12px rgba(196,140,50,.3);
+  animation:goldGlow 3.8s ease-in-out infinite;
+}
+.day.both .ring{opacity:.5;border-color:#c99a33;border-width:2.4px}
+/* warm seal the two stamps sit on */
+.day.both .ring::after{
+  content:"";position:absolute;inset:12%;border-radius:50%;
+  background:radial-gradient(circle, rgba(255,246,206,.95) 0 34%, rgba(255,222,140,.62) 58%, rgba(255,214,120,0) 76%);
+}
+.day.both .num{color:#8a6220;opacity:1;text-shadow:0 1px 0 rgba(255,255,255,.8)}
+/* the stamps sit side by side, red low left and green high right, so both
+   seals stay readable instead of printing over each other */
+.day.both .slot.on img{width:118%;transform:scale(1) rotate(var(--srot))}
+.day.both .s1 img{left:-1%;bottom:-4%}
+.day.both .s2 img{right:-1%;top:-4%}
+/* gold sparkles in the corners */
+.day.both::after{
+  content:"";position:absolute;inset:-7px;z-index:5;pointer-events:none;
+  background-image:var(--spark),var(--spark),var(--spark);
+  background-repeat:no-repeat;
+  background-size:32% 32%, 22% 22%, 18% 18%;
+  background-position:97% 2%, 2% 88%, 92% 74%;
+  filter:drop-shadow(0 0 3px rgba(255,206,120,.95)) drop-shadow(0 0 7px rgba(255,186,80,.5));
+  animation:sparkTwinkle 3.4s ease-in-out infinite;
+}
+/* a slow drift between cells so the gold never pulses in lockstep */
+.day.both:nth-child(3n)::after{animation-delay:.9s}
+.day.both:nth-child(3n+1)::after{animation-delay:1.7s}
+.day.both:nth-child(3n)::before{animation-delay:.6s}
+.day.both:nth-child(3n+2)::before{animation-delay:1.2s}
+@media (prefers-reduced-motion:reduce){
+  .day.both::before,.day.both::after{animation:none}
+}
 
 .slot{
   position:absolute;top:0;bottom:0;width:50%;
