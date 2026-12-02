@@ -139,6 +139,9 @@ header{position:relative;text-align:center;padding:44px 0 2px}
 .s1 img{left:-9%;bottom:-9%}
 .s2{right:0;z-index:3}
 .s2 img{right:-9%;top:-9%}
+/* the outer columns stop at the paper edge, so a stamp never spills onto the ribbon */
+.day:nth-child(3n+1) .s1 img{left:0}
+.day:nth-child(3n) .s2 img{right:0}
 
 /* board edge stickers — corners carry the big pieces, the four sides
    keep a trail of small ones on the gingham ribbon */
