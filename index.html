@@ -3,244 +3,226 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0a1526">
+<meta name="theme-color" content="#fbf3e2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Advent">
 <link rel="apple-touch-icon" href="icon-180.png">
-<link rel="preload" as="image" href="bg-night.webp">
-<link rel="preload" as="image" href="cabin-roof.webp">
+<link rel="preload" as="image" href="deco-house.webp">
 <title>Advent Calendar</title>
 <style>
 @font-face{font-family:'Gaegu';src:url('gaegu-400.woff2') format('woff2');font-weight:400;font-display:swap}
 @font-face{font-family:'Gaegu';src:url('gaegu-700.woff2') format('woff2');font-weight:700;font-display:swap}
 
 :root{
-  --cream:#fbf2de;
-  --paper:#fffdf5;
-  --ink:#5f4c37;
-  --red:#cf3b3f;
-  --green:#2f6b45;
-  --blue:#4a6ea8;
-  --gold:#d09a2e;
-  --frame:#cf4a46;
+  --paper:#fbf3e2;          /* the sheet everything is drawn on */
+  --card:#fdf8ec;           /* the calendar board */
+  --cell:#fffcf4;           /* one day */
+  --stampish:#fffcf2;       /* the little stamp paper */
+  --ink:#6d5740;
+  --red:#d9433c;
+  --green:#2f7d4e;
+  --blue:#3f6fb0;
+  --yellow:#dfa02a;
+  --pink:#e27a90;
+  --mint:#7cb99a;
+  --sky:#bcd6e2;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{margin:0;padding:0;overflow-x:hidden}
-body{margin:0;padding:0}
+html,body{margin:0;padding:0;overflow-x:hidden}
 body{
   min-height:100dvh;
-  overflow-x:hidden;
-  background:#08111f;
-  color:var(--cream);
+  background:var(--paper);
+  color:var(--ink);
   font-family:'Gaegu',-apple-system,'Apple SD Gothic Neo',sans-serif;
   -webkit-user-select:none;user-select:none;
   touch-action:manipulation;
   padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
 }
 
-/* ---------- winter night sky ---------- */
-.sky{position:fixed;inset:0;z-index:-3;background:#0a1526 url("bg-night.webp") center top/cover no-repeat}
-.sky::after{
+/* ---------- the paper ---------- */
+.paper{position:fixed;inset:0;z-index:-2;background:var(--paper)}
+.paper::after{
   content:"";position:absolute;inset:0;
-  background:
-    radial-gradient(78% 44% at 50% 20%, rgba(255,205,140,.14), rgba(255,205,140,0) 72%),
-    linear-gradient(180deg, rgba(6,11,24,.58) 0%, rgba(6,11,24,.34) 24%, rgba(5,9,20,.52) 60%, rgba(4,7,16,.84) 100%);
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='190' height='190'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.86' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='190' height='190' filter='url(%23n)' opacity='0.055'/></svg>");
+  mix-blend-mode:multiply;opacity:.55;pointer-events:none;
 }
-.snowfall{position:fixed;inset:0;z-index:-2;pointer-events:none;overflow:hidden}
-.snowfall i{position:absolute;inset:-32% 0;display:block;background-repeat:repeat}
-.sn-far{
-  background-image:
-    radial-gradient(2.3px 2.3px at 26px 34px, rgba(255,255,255,.80), rgba(255,255,255,0) 70%),
-    radial-gradient(1.6px 1.6px at 92px 78px, rgba(255,255,255,.62), rgba(255,255,255,0) 70%),
-    radial-gradient(2.8px 2.8px at 148px 22px, rgba(255,255,255,.70), rgba(255,255,255,0) 70%),
-    radial-gradient(1.4px 1.4px at 64px 152px, rgba(255,255,255,.55), rgba(255,255,255,0) 70%),
-    radial-gradient(2.1px 2.1px at 176px 118px, rgba(255,255,255,.68), rgba(255,255,255,0) 70%),
-    radial-gradient(1.5px 1.5px at 118px 190px, rgba(255,255,255,.58), rgba(255,255,255,0) 70%),
-    radial-gradient(1.9px 1.9px at 14px 104px, rgba(255,255,255,.72), rgba(255,255,255,0) 70%);
-  background-size:200px 214px;
-  opacity:.62;
-  animation:snowFar 30s linear infinite;
-}
-.sn-near{
-  background-image:
-    radial-gradient(3.4px 3.4px at 40px 60px, rgba(255,255,255,.85), rgba(255,255,255,0) 72%),
-    radial-gradient(2.6px 2.6px at 150px 130px, rgba(255,255,255,.7), rgba(255,255,255,0) 72%),
-    radial-gradient(4.2px 4.2px at 232px 40px, rgba(255,255,255,.8), rgba(255,255,255,0) 72%),
-    radial-gradient(3.0px 3.0px at 96px 232px, rgba(255,255,255,.66), rgba(255,255,255,0) 72%),
-    radial-gradient(2.4px 2.4px at 208px 196px, rgba(255,255,255,.72), rgba(255,255,255,0) 72%);
-  background-size:290px 290px;
-  opacity:.5;
-  filter:blur(.2px);
-  animation:snowNear 17s linear infinite;
-}
-@keyframes twinkle{0%,100%{opacity:.45;transform:scale(.9)}50%{opacity:1;transform:scale(1.06)}}
-@keyframes moonGlow{0%,100%{filter:drop-shadow(0 0 13px rgba(255,208,130,.5))}50%{filter:drop-shadow(0 0 22px rgba(255,214,140,.8))}}
-@keyframes snowFar{from{background-position:0 0}to{background-position:0 214px}}
-@keyframes stampDrop{
-  0%{opacity:0;transform:rotate(calc(var(--stamprot) * 2.4)) scale(.7)}
-  55%{opacity:1;transform:rotate(calc(var(--stamprot) * .8)) scale(1.05)}
-  100%{opacity:1;transform:rotate(var(--stamprot)) scale(1)}
-}
-@keyframes snowNear{from{background-position:0 0}to{background-position:0 290px}}
-@media (prefers-reduced-motion:reduce){
-  .snowfall i,.hdr-star-a,.hdr-star-b,.moon{animation:none}
+.svgdefs{position:absolute;width:0;height:0;overflow:hidden}
+/* one sheet of paper: a light grain over everything, so the board, the
+   doodles and the crayon lines share the same tooth */
+.grain{
+  position:fixed;inset:0;z-index:20;pointer-events:none;
+  mix-blend-mode:multiply;opacity:.42;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='170' height='170'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='170' height='170' filter='url(%23g)' opacity='0.16'/></svg>");
 }
 
 .wrap{position:relative;max-width:430px;margin:0 auto;padding:0 8px}
 
-.d{position:absolute;pointer-events:none;user-select:none;filter:drop-shadow(0 6px 9px rgba(0,0,0,.45))}
+/* every loose sticker */
+.d{position:absolute;pointer-events:none;user-select:none}
 .d img{display:block;width:100%;height:auto}
+.spark{position:absolute;pointer-events:none;color:var(--blue);opacity:.42}
+.spark svg{display:block;width:100%;height:auto}
 
 /* ---------- header ---------- */
-header{position:relative;text-align:center;padding:56px 0 0}
-header::before{
-  content:"";position:absolute;left:50%;top:44px;width:330px;height:190px;
-  transform:translateX(-50%);pointer-events:none;
-  background:radial-gradient(50% 50% at 50% 50%, rgba(255,198,124,.16), rgba(255,198,124,0) 70%);
-}
+header{position:relative;text-align:center;padding:30px 0 0}
 .title{
-  position:relative;margin:0;line-height:.92;
+  position:relative;margin:0;line-height:.94;
   font-weight:700;
-  font-size:clamp(31px,10.6vw,44px);
+  font-size:clamp(33px,11vw,46px);
   letter-spacing:.5px;
 }
-.title .l{display:inline-block;transform:translateY(var(--dy,0)) rotate(var(--r,0));text-shadow:0 3px 0 rgba(6,11,24,.45), 0 0 20px rgba(255,205,150,.3)}
 .title .row{display:block}
+.title .l{display:inline-block;transform:translateY(var(--dy,0)) rotate(var(--r,0))}
 .sub{
-  position:relative;margin:11px 0 0;font-weight:400;font-size:clamp(13px,4vw,16px);
-  letter-spacing:3.4px;color:#f4e2bd;opacity:.96;
-  text-shadow:0 2px 6px rgba(0,0,0,.5);
+  position:relative;margin:10px 0 0;font-weight:700;
+  font-size:clamp(13px,3.9vw,15px);
+  letter-spacing:3.2px;color:#8a6d4c;
 }
-.sub .dash{color:var(--gold);margin:0 5px}
+.sub .dash{margin:0 4px;color:var(--red)}
+.squiggle{display:block;margin:5px auto 0;width:132px;height:9px;color:var(--red);opacity:.7}
+.squiggle svg{display:block;width:100%;height:100%}
 
-/* header sky decorations */
-.moon{right:-2px;top:-4px;width:66px;filter:drop-shadow(0 0 16px rgba(255,208,130,.65));animation:moonGlow 6.5s ease-in-out infinite}
-.hdr-star-a{left:26px;top:14px;width:16px;opacity:.9;animation:twinkle 5.5s ease-in-out infinite}
-.hdr-star-b{left:52px;top:40px;width:11px;opacity:.75;animation:twinkle 7s ease-in-out 1.2s infinite}
-.hdr-flake-a{right:74px;top:26px;width:19px;opacity:.8}
-.hdr-flake-b{left:14px;top:74px;width:14px;opacity:.6}
+.hdr-flake{left:16px;top:26px;width:20px;color:var(--blue)}
+.hdr-star{right:18px;top:24px;width:19px;color:var(--yellow)}
+.hdr-dot-a{left:44px;top:64px;width:8px;color:var(--pink)}
+.hdr-dot-b{right:52px;top:62px;width:7px;color:var(--green)}
 
 /* ---------- my stamp picker ---------- */
 .me{
   position:relative;
-  display:flex;align-items:center;justify-content:center;gap:26px;
-  margin:16px 0 4px;
+  display:flex;align-items:center;justify-content:center;gap:30px;
+  margin:12px 0 0;
 }
 .me-btn{
-  position:relative;width:58px;height:58px;padding:5px;margin:0;border:0;
-  border-radius:50%;cursor:pointer;
-  background:radial-gradient(circle at 36% 30%, #fffdf6 0 42%, #f8edd7 70%, #eadbc0 100%);
-  box-shadow:0 8px 15px rgba(0,0,0,.45), inset 0 2px 2px rgba(255,255,255,.95), inset 0 -3px 6px rgba(176,144,102,.3);
-  opacity:.86;
-  transition:opacity .18s ease, transform .22s cubic-bezier(.2,1.5,.5,1), box-shadow .2s ease;
+  position:relative;width:62px;height:62px;padding:7px;margin:0;border:0;
+  background:transparent;cursor:pointer;
+  transition:transform .2s cubic-bezier(.2,1.5,.5,1), opacity .18s ease;
+  opacity:.6;
 }
 .me-btn img{display:block;width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply;pointer-events:none}
-.me-btn.sel{
-  opacity:1;transform:scale(1.07);
-  box-shadow:0 0 0 3px rgba(255,214,140,.9), 0 0 24px 6px rgba(255,176,86,.4), 0 8px 16px rgba(0,0,0,.45), inset 0 2px 2px rgba(255,255,255,.95);
+.me-btn::before{
+  content:"";position:absolute;inset:3px;border-radius:50%;
+  border:2.6px dashed currentColor;opacity:0;transform:rotate(-4deg);
+  filter:url(#crayon);
 }
-.me-btn:active{transform:scale(.96)}
-.me.unset .me-btn{opacity:1}
+.me-btn.sel{opacity:1;transform:scale(1.08) rotate(-2deg)}
+.me-btn.sel::before{opacity:.9}
+.me-btn[data-role=red]::before{color:var(--red)}
+.me-btn[data-role=green]::before{color:var(--green)}
+.me-btn:active{transform:scale(.95)}
+.me.unset .me-btn{opacity:.92}
 .me.hint .me-btn{animation:meHint .42s ease-in-out 2}
-@keyframes meHint{0%,100%{transform:scale(1)}50%{transform:scale(1.11)}}
+@keyframes meHint{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
 
-/* ---------- cabin ---------- */
-.cabin{position:relative;margin-top:12px}
-.roof{position:relative;z-index:6;margin:0 -8px -12px;pointer-events:none}
-.roof img{display:block;width:100%;height:auto;filter:drop-shadow(0 18px 24px rgba(0,0,0,.55))}
+/* ---------- the little house on top ---------- */
+.house{position:relative;margin-top:2px;text-align:center;z-index:4;pointer-events:none}
+.house img{
+  display:block;width:186px;height:auto;margin:0 auto -2px;
+}
+.house .h-side{position:absolute;bottom:30px;width:44px;opacity:.95}
+.house .h-side.l{left:4px;transform:rotate(-7deg)}
+.house .h-side.r{right:4px;transform:rotate(6deg)}
+.house .h-spark{left:calc(50% - 118px);top:26px;width:15px;color:var(--yellow)}
+.house .h-flake{right:calc(50% - 122px);top:44px;width:17px;color:var(--blue)}
 
-.board{
-  position:relative;
-  /* above the snowy yard (z-index 2) so the candy cane, gingerbread and holly
-     hanging off the bottom edge are never clipped by the snowbank */
-  z-index:5;
-  padding:14px;
-  border-radius:9px 9px 28px 28px;
-  background:
-    repeating-linear-gradient(180deg, rgba(0,0,0,.26) 0 1.5px, rgba(255,208,156,.07) 1.5px 3px, rgba(0,0,0,0) 3px 18px),
-    linear-gradient(180deg,#8b5c37 0%,#764c2b 16%,#603d22 55%,#4a2e18 100%);
-  box-shadow:
-    0 32px 46px -26px rgba(0,0,0,.95),
-    inset 0 1px 0 rgba(255,214,160,.22),
-    inset 0 0 0 1px rgba(255,200,145,.14);
+/* ---------- the board ---------- */
+.board{position:relative;z-index:5;padding:17px 13px 19px;background:var(--card);border-radius:14px}
+.board::before{
+  content:"";position:absolute;inset:-6px;border-radius:17px;
+  border:4.4px solid var(--red);
+  filter:url(#crayon);
+  opacity:.96;pointer-events:none;
 }
-.panel{
-  position:relative;
-  padding:16px 14px 14px;
-  border-radius:16px;
-  background:
-    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='180' height='180' filter='url(%23n)' opacity='0.055'/></svg>"),
-    radial-gradient(circle at 30% 0%, rgba(255,255,255,.9), rgba(255,255,255,0) 60%),
-    radial-gradient(circle at 86% 100%, rgba(212,186,146,.22), rgba(255,255,255,0) 58%),
-    var(--paper);
-  box-shadow:
-    inset 0 0 0 1.6px rgba(226,206,170,.9),
-    inset 0 0 34px rgba(196,164,112,.22),
-    0 3px 10px rgba(0,0,0,.4);
+.board::after{
+  content:"";position:absolute;inset:-1px;border-radius:14px;
+  border:1.7px solid #e2705f;
+  filter:url(#crayon2);
+  opacity:.55;pointer-events:none;
 }
-/* the cells stand in the proportion of a postage stamp, so a finished day
-   holds a stamp without squashing it */
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:13px 10px}
+
+/* board edge stickers */
+.bd-wreath{left:-24px;bottom:34%;width:46px;transform:rotate(-7deg);z-index:6}
+.bd-cane{right:-16px;top:12%;width:24px;transform:rotate(9deg);z-index:6}
+.bd-bell{left:-18px;top:8%;width:32px;transform:rotate(-9deg);z-index:6}
+.bd-jam{right:-20px;bottom:11%;width:40px;transform:rotate(6deg);z-index:6}
+
+/* ---------- the 24 days ---------- */
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:11px 9px}
 
 .day{position:relative;aspect-ratio:3 / 4}
 .day .ring{
   position:absolute;inset:0;
-  border:2.2px solid var(--c);
-  border-radius:24% 21% 26% 22%/22% 26% 21% 24%;
+  border:2.5px solid var(--c);
+  border-radius:26% 22% 27% 23%/23% 27% 22% 26%;
   transform:rotate(var(--rot));
-  opacity:.66;
+  opacity:.8;
+  filter:url(#crayon);
+  pointer-events:none;
+}
+.day .ring2{
+  position:absolute;inset:2px;
+  border:1px solid var(--c);
+  border-radius:24% 27% 21% 26%/27% 22% 26% 23%;
+  transform:rotate(calc(var(--rot) * -1));
+  opacity:.32;
+  filter:url(#crayon2);
+  pointer-events:none;
 }
 .day .num{
-  position:absolute;left:9%;top:6%;
-  font-size:clamp(13px,3.7vw,15.5px);font-weight:700;line-height:1;
-  color:var(--c);opacity:.85;
+  position:absolute;left:8%;top:5%;
+  font-size:clamp(13px,3.7vw,16px);font-weight:700;line-height:1;
+  color:var(--c);opacity:.9;
   z-index:4;
   transform:rotate(var(--tro));
 }
-/* ---------- a day both of us stamped: one vintage Christmas stamp ----------
-   when p1 and p2 are both pressed the cell takes a perforated vintage stamp
-   that drops in with a small bounce, tilted a couple of degrees as if it had
-   been licked and laid on by hand. Nothing here touches the state — the
-   .both class is simply set while both stamps are pressed, so lifting either
-   one gives the plain paper cell (with the other person's jam stamp on it)
-   back at once.                                                            */
+
 .stamp{
   position:absolute;inset:2%;z-index:2;pointer-events:none;
   opacity:0;
-  transform:rotate(var(--stamprot)) scale(.88);
-  transition:opacity .14s ease-out, transform .2s ease-out;
+  transform:rotate(var(--stamprot)) scale(.9);
+  transition:opacity .15s ease-out, transform .2s ease-out;
+}
+.stamp .paper-card{
+  position:absolute;inset:0;border-radius:5px;
+  background:var(--stampish);
+  box-shadow:0 1px 1.5px rgba(109,87,64,.22);
+}
+.stamp .paper-card::after{
+  content:"";position:absolute;inset:3px;border-radius:3px;
+  border:1.6px dotted var(--sc);opacity:.6;
 }
 .stamp img{
-  display:block;width:100%;height:100%;object-fit:contain;
-  filter:drop-shadow(0 2px 2.5px rgba(72,44,22,.34));
+  position:absolute;inset:8% 8% 10%;width:84%;height:82%;
+  object-fit:contain;
+  filter:none;
 }
 .day.both .stamp{
   opacity:1;transform:rotate(var(--stamprot)) scale(1);
   animation:stampDrop .46s cubic-bezier(.22,1.32,.42,1) both;
 }
-.day.both .ring{opacity:0}
-/* the jam stamps make way for the finished stamp */
+.day.both .ring,.day.both .ring2{opacity:0}
 .day.both .slot img{opacity:0;transform:translate(-50%,-50%) scale(.8) rotate(var(--srot))}
-/* the day number rides on the stamp's top corner as a small cream tab, so it
-   stays readable over any of the pictures */
 .day.both .num{
-  left:1.5%;top:1.5%;z-index:6;
+  left:0;top:0;z-index:7;
   display:flex;align-items:center;justify-content:center;
-  min-width:1.58em;height:1.58em;padding:0 .3em;
+  min-width:1.66em;height:1.66em;padding:0 .3em;
   font-size:clamp(11.5px,3.2vw,13.5px);
-  border-radius:999px;
-  color:#43301c;opacity:1;
-  background:radial-gradient(circle at 36% 28%, #fffdf4 0 42%, #f6e9cd 100%);
-  box-shadow:
-    0 1px 2.2px rgba(64,40,18,.42),
-    inset 0 0 0 1px rgba(140,104,58,.24),
-    inset 0 0 0 2.4px rgba(180,62,52,.2);
-  transform:rotate(var(--stamprot));
+  border-radius:50%;
+  color:var(--sc);opacity:1;
+  background:var(--stampish);
+  box-shadow:0 0 0 1.6px var(--sc);
+  transform:rotate(var(--stamprot)) translate(-32%,-32%);
+}
+@keyframes stampDrop{
+  0%{opacity:0;transform:rotate(calc(var(--stamprot) * 2.4)) scale(.72)}
+  55%{opacity:1;transform:rotate(calc(var(--stamprot) * .8)) scale(1.06)}
+  100%{opacity:1;transform:rotate(var(--stamprot)) scale(1)}
 }
 @media (prefers-reduced-motion:reduce){
   .day.both .stamp{animation:none}
 }
 
+/* the two halves of a day: my stamp or their stamp */
 .slot{
   position:absolute;top:0;bottom:0;width:50%;
   border:0;padding:0;margin:0;background:none;
@@ -249,160 +231,141 @@ header::before{
 .slot img{
   position:absolute;
   top:50%;
-  width:166%;
+  width:172%;
   height:auto;
   aspect-ratio:1 / 1;
   object-fit:contain;
   display:block;
-  opacity:0;transform:translate(-50%,-50%) scale(.55) rotate(0deg);
+  opacity:0;transform:translate(-50%,-50%) scale(.5) rotate(0deg);
   mix-blend-mode:multiply;
   pointer-events:none;
   transition:opacity .12s ease-out, transform .18s cubic-bezier(.2,1.5,.5,1);
 }
-.slot.on img{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(var(--srot))}
+.slot.on img{opacity:.94;transform:translate(-50%,-50%) scale(1) rotate(var(--srot))}
+.slot.thump img{animation:thump .3s ease-out}
+@keyframes thump{
+  0%{transform:translate(-50%,-50%) scale(1.35) rotate(var(--srot))}
+  60%{transform:translate(-50%,-50%) scale(.94) rotate(var(--srot))}
+  100%{transform:translate(-50%,-50%) scale(1) rotate(var(--srot))}
+}
 .s1{left:0;z-index:2}
 .s1 img{left:100%}
 .s2{right:0;z-index:3}
 .s2 img{left:0}
 
-/* ---------- board edge stickers ---------- */
-.bd-holly-bl{left:-14px;bottom:-16px;width:52px;transform:rotate(-8deg);z-index:5}
-.bd-holly-br{right:-14px;bottom:-14px;width:50px;transform:rotate(10deg) scaleX(-1);z-index:5}
-.bd-cane-bl{left:16px;bottom:-22px;width:26px;transform:rotate(-14deg);z-index:5}
-.bd-ginger-br{right:14px;bottom:-20px;width:34px;transform:rotate(8deg);z-index:5}
-.bd-berry-t{right:22%;top:-9px;width:34px;transform:rotate(6deg);z-index:5}
-.bd-star-t{left:34%;top:-8px;width:17px;transform:rotate(-10deg);z-index:5}
-.bd-berry-b{left:27%;bottom:-8px;width:30px;transform:rotate(-8deg);z-index:5}
-.bd-star-b{right:33%;bottom:-7px;width:15px;transform:rotate(9deg);z-index:5}
-.bd-l1{left:-10px;top:16%;width:22px;transform:rotate(-14deg);z-index:5}
-.bd-l2{left:-12px;top:30%;width:38px;transform:rotate(8deg);z-index:5}
-.bd-l3{left:-7px;top:47%;width:17px;transform:rotate(8deg);z-index:5}
-.bd-l4{left:-11px;top:62%;width:34px;transform:rotate(-10deg);z-index:5}
-.bd-l5{left:-7px;top:79%;width:18px;transform:rotate(12deg);z-index:5}
-.bd-r1{right:-7px;top:14%;width:18px;transform:rotate(-8deg);z-index:5}
-.bd-r2{right:-12px;top:28%;width:36px;transform:rotate(-6deg) scaleX(-1);z-index:5}
-.bd-r3{right:-10px;top:44%;width:21px;transform:rotate(10deg);z-index:5}
-.bd-r4{right:-7px;top:60%;width:16px;transform:rotate(-12deg);z-index:5}
-.bd-r5{right:-10px;top:74%;width:20px;transform:rotate(-8deg);z-index:5}
-.bd-r6{right:-8px;top:88%;width:22px;transform:rotate(9deg);z-index:5}
-
-/* ---------- snowy yard ---------- */
-.ground{
-  position:relative;z-index:2;height:298px;margin:-8px -8px 0;pointer-events:none;
-  /* no fill of its own: everything above the snow ridge must stay open so the
-     night sky and the falling snow show through. The two banks tile the yard
-     below the ridge with their own opaque snow. */
-  background:none;
+/* ---------- the snowy yard ---------- */
+.ground{position:relative;height:300px;margin:-14px -8px 0;z-index:2;pointer-events:none}
+.ground .snow{
+  position:absolute;left:0;top:26px;width:100%;height:calc(100% - 26px);
 }
-.bank{position:absolute;left:0;width:100%;height:auto;display:block}
-.bank.front{filter:drop-shadow(0 -5px 6px rgba(120,124,155,.28))}
-/* fixed heights, top-anchored: both banks keep covering the yard edge to edge
-   at every phone width, so no sky sliver can open between the two ridges */
-.bank.back{top:38px;height:150px;z-index:1}
-.bank.front{top:150px;height:148px;z-index:7}
 
-.g-tree{left:-6px;bottom:112px;width:106px;z-index:2}
-.g-pine{right:1%;bottom:134px;width:76px;z-index:2}
-.g-snowman{right:14%;bottom:134px;width:88px;z-index:3}
-.g-gift-red{left:24%;bottom:126px;width:76px;z-index:4}
-.g-gift-green{left:46%;bottom:122px;width:64px;z-index:5}
-.g-gingerbread{left:13%;bottom:126px;width:44px;z-index:6;transform:rotate(-4deg)}
-.g-cane{left:62%;bottom:124px;width:30px;z-index:6;transform:rotate(6deg)}
-.g-wreath{left:37%;bottom:147px;width:62px;z-index:2;transform:rotate(-6deg)}
-.g-jam-l{left:-6px;bottom:26px;width:62px;z-index:8;transform:rotate(5deg);filter:drop-shadow(0 10px 13px rgba(84,88,126,.38))}
-.g-jam-r{right:-6px;bottom:26px;width:62px;z-index:8;transform:rotate(-6deg);filter:drop-shadow(0 10px 13px rgba(84,88,126,.38))}
-
-.g-star-a{left:6%;bottom:230px;width:15px;z-index:2;opacity:.9}
-.g-flake-a{left:74%;bottom:236px;width:20px;z-index:2;opacity:.75}
-.g-berry-a{left:34%;bottom:186px;width:26px;z-index:2;opacity:.9}
-.g-berry-b{right:4%;bottom:186px;width:24px;z-index:2;opacity:.9}
-.g-flake-b{left:56%;bottom:246px;width:15px;z-index:2;opacity:.7}
+.g-tree{left:0;bottom:92px;width:82px;z-index:3}
+.g-snowman{right:7%;bottom:104px;width:88px;z-index:3}
+.g-gift{left:31%;bottom:96px;width:66px;z-index:4}
+.g-ginger{left:21%;bottom:86px;width:44px;z-index:5;transform:rotate(-5deg)}
+.g-cane{right:31%;bottom:92px;width:28px;z-index:4;transform:rotate(7deg)}
+.g-jam-l{left:2px;bottom:26px;width:58px;z-index:6;transform:rotate(5deg)}
+.g-jam-r{right:2px;bottom:24px;width:58px;z-index:6;transform:rotate(-7deg)}
+.g-wreath{left:41%;bottom:34px;width:58px;z-index:6;transform:rotate(4deg)}
+.g-bell{right:4%;bottom:30px;width:40px;z-index:6;transform:rotate(-6deg)}
 
 @media (max-width:340px){
-  .grid{gap:6px 5px}
-  .panel{padding:12px 9px 10px}
-  header{padding-top:50px}
-  .me{gap:20px}
-  .me-btn{width:52px;height:52px}
+  .grid{gap:9px 7px}
+  .board{padding:14px 10px 16px}
+  header{padding-top:24px}
+  .me{gap:22px}
+  .me-btn{width:54px;height:54px}
+  .house img{width:172px}
 }
 </style>
 </head>
 <body>
-<div class="sky" aria-hidden="true"></div>
-<div class="snowfall" aria-hidden="true"><i class="sn-far"></i><i class="sn-near"></i></div>
+<div class="paper" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+
+<svg class="svgdefs" aria-hidden="true" focusable="false">
+  <defs>
+    <!-- a crayon does not draw a straight edge: everything with a line
+         gets this small warp, so no outline looks printed -->
+    <filter id="crayon" x="-12%" y="-12%" width="124%" height="124%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.022 0.031" numOctaves="3" seed="17" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="4.2" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="crayon2" x="-18%" y="-18%" width="136%" height="136%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.05 0.062" numOctaves="2" seed="5" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="3.2" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <symbol id="flake" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+        <path d="M12 2.2v19.6M3.5 7.1l17 9.8M20.5 7.1l-17 9.8"/>
+        <path d="M12 5.6 9.5 3.3M12 5.6l2.5-2.3M12 18.4l-2.5 2.3M12 18.4l2.5 2.3"/>
+      </g>
+    </symbol>
+    <symbol id="star" viewBox="0 0 24 24">
+      <path d="M12 2.6 14.6 9l6.9.5-5.3 4.5 1.7 6.7-5.9-3.7-5.9 3.7 1.7-6.7L3 9.5 9.9 9z"
+            fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
+    </symbol>
+  </defs>
+</svg>
 
 <div class="wrap">
 
   <header>
-    <span class="d moon" aria-hidden="true"><img src="deco-moon.webp" alt=""></span>
-    <span class="d hdr-star-a" aria-hidden="true"><img src="deco-star-d.png" alt=""></span>
-    <span class="d hdr-star-b" aria-hidden="true"><img src="deco-star-a.png" alt=""></span>
-    <span class="d hdr-flake-a" aria-hidden="true"><img src="deco-snow-c.png" alt=""></span>
-    <span class="d hdr-flake-b" aria-hidden="true"><img src="deco-snow-a.png" alt=""></span>
+    <span class="spark hdr-flake"><svg><use href="#flake"/></svg></span>
+    <span class="spark hdr-star"><svg><use href="#star"/></svg></span>
+    <span class="spark hdr-dot-a"><svg><use href="#flake"/></svg></span>
+    <span class="spark hdr-dot-b"><svg><use href="#star"/></svg></span>
 
     <h1 class="title" aria-label="Advent Calendar">
       <span class="row" id="t1" aria-hidden="true"></span>
       <span class="row" id="t2" aria-hidden="true"></span>
     </h1>
     <p class="sub">12.01<span class="dash">–</span>12.24</p>
+    <span class="squiggle" aria-hidden="true">
+      <svg viewBox="0 0 132 9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+        <path d="M2 6.2c9-3.1 17 1.6 26-.6s16.5 2.7 26 .4 17 2.4 26 .2 16.4 2 24-.4 15 .5 26-.6"/>
+      </svg>
+    </span>
 
     <div class="me" id="me" role="group" aria-label="내 도장 선택">
-      <button type="button" class="me-btn" data-role="red" aria-pressed="false" aria-label="빨간 도장으로 정하기"><img src="stamp-red.png" alt=""></button>
-      <button type="button" class="me-btn" data-role="green" aria-pressed="false" aria-label="초록 도장으로 정하기"><img src="stamp-green.png" alt=""></button>
+      <button type="button" class="me-btn" data-role="red" aria-pressed="false" aria-label="빨간 잼 도장으로 정하기"><img src="stamp-red.webp" alt=""></button>
+      <button type="button" class="me-btn" data-role="green" aria-pressed="false" aria-label="초록 잼 도장으로 정하기"><img src="stamp-green.webp" alt=""></button>
     </div>
   </header>
 
-  <div class="cabin">
-    <div class="roof" aria-hidden="true"><img src="cabin-roof.webp" alt=""></div>
+  <div class="house" aria-hidden="true">
+    <span class="spark h-spark"><svg><use href="#star"/></svg></span>
+    <span class="spark h-flake"><svg><use href="#flake"/></svg></span>
+    <img class="h-side l" src="deco-tree.webp" alt="">
+    <img class="h-side r" src="deco-snowman.webp" alt="">
+    <img src="deco-house.webp" alt="">
+  </div>
 
-    <div class="board">
-      <span class="d bd-berry-t" aria-hidden="true"><img src="deco-berry-bottom.png" alt=""></span>
-      <span class="d bd-star-t" aria-hidden="true"><img src="deco-star-b.png" alt=""></span>
+  <div class="board">
+    <span class="d bd-bell" aria-hidden="true"><img src="deco-bell.webp" alt=""></span>
+    <span class="d bd-cane" aria-hidden="true"><img src="deco-cane.webp" alt=""></span>
+    <span class="d bd-wreath" aria-hidden="true"><img src="deco-wreath.webp" alt=""></span>
+    <span class="d bd-jam" aria-hidden="true"><img src="deco-jam.webp" alt=""></span>
 
-      <span class="d bd-l1" aria-hidden="true"><img src="deco-snow-b.png" alt=""></span>
-      <span class="d bd-l2" aria-hidden="true"><img src="deco-berry-left.png" alt=""></span>
-      <span class="d bd-l3" aria-hidden="true"><img src="deco-star-c.png" alt=""></span>
-      <span class="d bd-l4" aria-hidden="true"><img src="deco-holly-small.png" alt=""></span>
-      <span class="d bd-l5" aria-hidden="true"><img src="deco-star-d.png" alt=""></span>
-
-      <span class="d bd-r1" aria-hidden="true"><img src="deco-star-a.png" alt=""></span>
-      <span class="d bd-r2" aria-hidden="true"><img src="deco-berry-right.png" alt=""></span>
-      <span class="d bd-r3" aria-hidden="true"><img src="deco-snow-d.png" alt=""></span>
-      <span class="d bd-r4" aria-hidden="true"><img src="deco-star-b.png" alt=""></span>
-      <span class="d bd-r5" aria-hidden="true"><img src="deco-snow-e.png" alt=""></span>
-      <span class="d bd-r6" aria-hidden="true"><img src="deco-snow-c.png" alt=""></span>
-
-      <span class="d bd-berry-b" aria-hidden="true"><img src="deco-berry-bottom.png" alt=""></span>
-      <span class="d bd-star-b" aria-hidden="true"><img src="deco-star-c.png" alt=""></span>
-      <span class="d bd-holly-bl" aria-hidden="true"><img src="deco-holly-left.png" alt=""></span>
-      <span class="d bd-holly-br" aria-hidden="true"><img src="deco-holly-right.png" alt=""></span>
-      <span class="d bd-cane-bl" aria-hidden="true"><img src="deco-candy-cane.webp" alt=""></span>
-      <span class="d bd-ginger-br" aria-hidden="true"><img src="deco-gingerbread.webp" alt=""></span>
-
-      <div class="panel">
-        <div class="grid" id="grid"></div>
-      </div>
-    </div>
+    <div class="grid" id="grid"></div>
   </div>
 
   <div class="ground" aria-hidden="true">
-    <img class="bank back" src="deco-snowbank-b.webp" alt="">
-    <span class="d g-star-a"><img src="deco-star-a.png" alt=""></span>
-    <span class="d g-flake-a"><img src="deco-snow-e.png" alt=""></span>
-    <span class="d g-berry-a"><img src="deco-berry-bottom.png" alt=""></span>
-    <span class="d g-berry-b"><img src="deco-berry-right.png" alt=""></span>
-    <span class="d g-flake-b"><img src="deco-snow-b.png" alt=""></span>
-    <span class="d g-wreath"><img src="deco-wreath.webp" alt=""></span>
-    <span class="d g-tree"><img src="deco-tree-lights.webp" alt=""></span>
-    <span class="d g-pine"><img src="deco-pine.webp" alt=""></span>
+    <svg class="snow" viewBox="0 0 400 218" preserveAspectRatio="none">
+      <path d="M0 30c22-7 40 3 62-1s38-9 62-2 42 9 66 3 44-8 66-1 38 8 60 2 30-7 44-3 28 4 50 2 34-2 44 1v192H0z" fill="#fffdf6"/>
+      <path d="M0 30c22-7 40 3 62-1s38-9 62-2 42 9 66 3 44-8 66-1 38 8 60 2 30-7 44-3 28 4 50 2 34-2 44 1"
+            fill="none" stroke="#bcd6e2" stroke-width="2.4" stroke-linecap="round"
+            vector-effect="non-scaling-stroke" opacity=".8"/>
+    </svg>
+    <span class="d g-tree"><img src="deco-tree.webp" alt=""></span>
     <span class="d g-snowman"><img src="deco-snowman.webp" alt=""></span>
-    <span class="d g-gift-red"><img src="deco-gift-red.webp" alt=""></span>
-    <span class="d g-gift-green"><img src="deco-gift-green.webp" alt=""></span>
-    <span class="d g-gingerbread"><img src="deco-gingerbread.webp" alt=""></span>
-    <span class="d g-cane"><img src="deco-candy-cane.webp" alt=""></span>
-    <img class="bank front" src="deco-snowbank-a.webp" alt="">
-    <span class="d g-jam-l"><img src="deco-jam-blueberry.png" alt=""></span>
-    <span class="d g-jam-r"><img src="deco-jam-apple.png" alt=""></span>
+    <span class="d g-gift"><img src="deco-gift.webp" alt=""></span>
+    <span class="d g-ginger"><img src="deco-gingerbread.webp" alt=""></span>
+    <span class="d g-cane"><img src="deco-cane.webp" alt=""></span>
+    <span class="d g-wreath"><img src="deco-wreath.webp" alt=""></span>
+    <span class="d g-bell"><img src="deco-bell.webp" alt=""></span>
+    <span class="d g-jam-l"><img src="deco-jam.webp" alt=""></span>
+    <span class="d g-jam-r"><img src="deco-jam.webp" alt=""></span>
   </div>
 
 </div>
@@ -434,7 +397,7 @@ header::before{
   let lastPublished = "";        /* the board as ntfy last received it */
 
   /* ---------- title ---------- */
-  const red = "#f4736a", green = "#58c47e";
+  const red = "#d9433c", green = "#2f7d4e";
   function buildTitle(el, word, offset){
     el.innerHTML = "";
     [...word].forEach((ch,i)=>{
@@ -442,8 +405,8 @@ header::before{
       s.className = "l";
       s.textContent = ch;
       s.style.color = ((i + offset) % 2 === 0) ? red : green;
-      s.style.setProperty("--dy", ((i*7 + offset*3) % 5 - 2) * 0.55 + "px");
-      s.style.setProperty("--r", ((i*11 + offset) % 7 - 3) * 0.9 + "deg");
+      s.style.setProperty("--dy", ((i*7 + offset*3) % 5 - 2) * 0.6 + "px");
+      s.style.setProperty("--r", ((i*11 + offset) % 7 - 3) * 1.1 + "deg");
       el.appendChild(s);
     });
   }
@@ -451,12 +414,12 @@ header::before{
   buildTitle(document.getElementById("t2"), "CALENDAR", 1);
 
   /* ---------- grid ---------- */
-  const COLORS = ["#cf3b3f","#2f6b45","#4a6ea8","#d09a2e"];
-  const DAY_COLOR = [1,2,3, 4,2,1, 3,2,4, 1,3,2, 4,1,3, 2,4,1, 3,1,2, 4,2,3];
-  /* which of the twelve vintage stamps a finished day shows. The list is
-     fixed, so both phones look at the same day and see the same stamp; every
-     stamp comes up twice across the month, and no two neighbours (across or
-     down) share one. */
+  const COLORS = ["#d9433c","#2f7d4e","#3f6fb0","#e3a52c","#e27a90"];
+  const DAY_COLOR = [1,2,3, 4,5,1, 3,2,4, 5,3,2, 4,1,5, 2,4,1, 3,5,2, 4,3,1];
+  /* which of the twelve crayon doodles a finished day shows. The list is
+     fixed, so both phones look at the same day and see the same stamp;
+     every stamp comes up twice across the month, and no two neighbours
+     (across or down) share one. */
   const STAMP_FOR_DAY = [
     1, 4, 12, 5, 10, 3, 9, 6, 11, 2, 7, 8,
     12, 3, 9, 6, 11, 7, 4, 2, 10, 8, 1, 5
@@ -468,31 +431,39 @@ header::before{
 
   for (let day = 1; day <= DAYS; day++){
     const c = COLORS[DAY_COLOR[day-1]-1];
+    const sc = COLORS[(day * 3) % COLORS.length];
     const cell = document.createElement("div");
     cell.className = "day";
     cell.style.setProperty("--c", c);
-    cell.style.setProperty("--rot", (((day*37) % 7) - 3) * 0.45 + "deg");
-    cell.style.setProperty("--tro", (((day*23) % 5) - 2) * 0.8 + "deg");
-    cell.style.setProperty("--stamprot", (((day*29) % 7) - 3) * 0.75 + "deg");
+    cell.style.setProperty("--sc", sc);
+    cell.style.setProperty("--rot", (((day*37) % 7) - 3) * 0.5 + "deg");
+    cell.style.setProperty("--tro", (((day*23) % 5) - 2) * 0.9 + "deg");
+    cell.style.setProperty("--stamprot", (((day*29) % 7) - 3) * 0.85 + "deg");
 
     const ring = document.createElement("div");
     ring.className = "ring";
+    const ring2 = document.createElement("div");
+    ring2.className = "ring2";
     const num = document.createElement("div");
     num.className = "num";
     num.textContent = String(day);
 
-    /* the perforated stamp that fills the cell once both of us have pressed */
+    /* the little doodle stamp that fills the cell once both of us pressed */
     const stamp = document.createElement("div");
     stamp.className = "stamp";
+    const card = document.createElement("div");
+    card.className = "paper-card";
     const stampImg = document.createElement("img");
     const n = ((STAMP_FOR_DAY[day-1] - 1) % STAMP_COUNT) + 1;
-    stampImg.src = "stamps/stamp-" + (n < 10 ? "0" + n : n) + ".webp";
+    stampImg.src = "stamp-" + (n < 10 ? "0" + n : n) + ".webp";
     stampImg.alt = "";
     stampImg.draggable = false;
     stampImg.decoding = "async";
+    stamp.appendChild(card);
     stamp.appendChild(stampImg);
 
     cell.appendChild(ring);
+    cell.appendChild(ring2);
     cell.appendChild(stamp);
     cell.appendChild(num);
 
@@ -501,9 +472,9 @@ header::before{
       b.type = "button";
       b.className = "slot " + (p === "p1" ? "s1" : "s2");
       b.setAttribute("aria-label", "day " + day + " 내 도장");
-      b.style.setProperty("--srot", (((day*53 + (p==="p1"?0:31)) % 11) - 5) * 1.1 + "deg");
+      b.style.setProperty("--srot", (((day*53 + (p==="p1"?0:31)) % 11) - 5) * 1.2 + "deg");
       const img = document.createElement("img");
-      img.src = p === "p1" ? "stamp-red.png" : "stamp-green.png";
+      img.src = p === "p1" ? "stamp-red.webp" : "stamp-green.webp";
       img.alt = "";
       img.draggable = false;
       b.appendChild(img);
@@ -519,7 +490,7 @@ header::before{
   /* ---------- my stamp ----------
      one phone, one colour: the chosen stamp is the only one a tap can
      press or lift, so the other person's marks are never touched.
-     The choice comes from ?me=red / ?me=green or from the two tiny
+     The choice comes from ?me=red / ?me=green or from the two little
      stamps above the board, and is kept in localStorage.            */
   const meBox = document.getElementById("me");
   const meBtns = [].slice.call(meBox.querySelectorAll(".me-btn"));
@@ -789,10 +760,11 @@ header::before{
     const on = !isOn(p, day);
     setSlot(p, day, on, Date.now());
     render(); save(); publish(); pushServer();
-    el.classList.remove("thump");
-    void el.offsetWidth;
-    el.classList.add("thump");
-    setTimeout(()=>el.classList.remove("thump"), 340);
+    const img = el.querySelector("img");
+    img.classList.remove("thump");
+    void img.offsetWidth;
+    img.classList.add("thump");
+    setTimeout(()=>img.classList.remove("thump"), 320);
   }
 
   /* ---------- boot ----------
