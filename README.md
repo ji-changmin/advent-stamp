@@ -5,8 +5,18 @@ December calendar (12.01 – 12.24) from their phones.
 
 - `index.html` — the whole board (no build step, no text input of any kind)
 - `stamp-red.png`, `stamp-green.png` — crayon stamps, one per player
+- `deco-*.png` — hand-drawn crayon stickers cut out of the source calendar
+  (four gingham-lid jam jars, trees, holly, berry sprigs, snowflakes, stars)
 - `gaegu-*.woff2` — handwritten web font (SIL Open Font License)
 - `icon-180.png` — home-screen icon
+
+## The board
+
+Three columns of eight hand-drawn rounded squares, so every day is large enough to hold
+both stamps at once: the red stamp is pressed from the lower-left of a cell, the green one
+from the upper-right, and they overlap slightly the way two real stamps on paper would.
+Tap the left half of a day for the red stamp, the right half for the green one; tapping the
+same half again lifts that stamp.
 
 ## How the two phones stay in sync
 

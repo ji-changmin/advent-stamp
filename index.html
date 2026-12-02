@@ -14,20 +14,23 @@
 
 :root{
   --cream:#fbf2de;
-  --ink:#6b5740;
+  --paper:#fffdf5;
+  --ink:#5f4c37;
   --red:#cf3b3f;
-  --green:#2d7a47;
-  --blue:#4d6fad;
-  --gold:#d29a32;
+  --green:#2f6b45;
+  --blue:#4a6ea8;
+  --gold:#d09a2e;
+  --frame:#cf4a46;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0}
 body{
   min-height:100dvh;
+  overflow-x:hidden;
   background-color:var(--cream);
   background-image:
-    radial-gradient(circle at 16% 8%, rgba(255,255,255,.65), rgba(255,255,255,0) 42%),
-    radial-gradient(circle at 88% 92%, rgba(222,199,158,.32), rgba(255,255,255,0) 55%),
+    radial-gradient(circle at 14% 6%, rgba(255,255,255,.7), rgba(255,255,255,0) 45%),
+    radial-gradient(circle at 88% 94%, rgba(222,199,158,.30), rgba(255,255,255,0) 55%),
     url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='180' height='180' filter='url(%23n)' opacity='0.05'/></svg>");
   color:var(--ink);
   font-family:'Gaegu',-apple-system,'Apple SD Gothic Neo',sans-serif;
@@ -36,83 +39,132 @@ body{
   padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
 }
 .wrap{
-  max-width:440px;margin:0 auto;
-  padding:14px 13px 22px;
+  position:relative;
+  max-width:430px;margin:0 auto;
+  padding:8px 13px 24px;
 }
+.d{position:absolute;pointer-events:none;user-select:none;filter:drop-shadow(0 3px 2px rgba(140,110,70,.14))}
+.d img{display:block;width:100%;height:auto}
 
 /* ---------- header ---------- */
-header{position:relative;text-align:center;padding:6px 0 4px}
+header{position:relative;text-align:center;padding:44px 0 2px}
 .title{
-  margin:0;line-height:.98;
+  margin:0;line-height:.94;
   font-weight:700;
-  font-size:clamp(30px,10.4vw,42px);
+  font-size:clamp(30px,10.2vw,42px);
   letter-spacing:.5px;
 }
 .title .l{display:inline-block;transform:translateY(var(--dy,0)) rotate(var(--r,0))}
 .title .row{display:block}
 .sub{
-  margin:7px 0 0;font-weight:400;font-size:clamp(13px,4vw,16px);
-  letter-spacing:2.5px;color:#7a8a6a;opacity:.95;
+  margin:9px 0 0;font-weight:400;font-size:clamp(13px,4vw,16px);
+  letter-spacing:3px;color:var(--green);opacity:.95;
 }
-.doodle{position:absolute;opacity:.72}
+.sub .dash{color:var(--red);margin:0 4px}
+
+/* header stickers */
+.jam-l{left:2px;top:0;width:31%;max-width:88px;transform:rotate(-7deg)}
+.jam-r{right:1px;top:2px;width:32%;max-width:92px;transform:rotate(6deg)}
+.hdr-snow-a{left:29%;top:2px;width:22px;transform:rotate(8deg);opacity:.9}
+.hdr-snow-b{right:30%;top:6px;width:19px;transform:rotate(-10deg);opacity:.85}
+.hdr-star-a{right:22%;top:0;width:17px;transform:rotate(-12deg)}
+.hdr-star-b{left:23%;top:34px;width:14px;transform:rotate(14deg);opacity:.9}
+.hdr-holly{left:-6px;bottom:-6px;width:46px;transform:rotate(-18deg)}
+.hdr-tree{right:-6px;bottom:-10px;width:40px;transform:rotate(6deg)}
 
 /* ---------- board ---------- */
 .board{
   position:relative;
-  margin-top:12px;
-  padding:15px 12px 16px;
-  border:2.5px dashed #ddcaa6;
-  border-radius:30px;
-  background:rgba(255,252,243,.42);
-  box-shadow:0 14px 30px -24px rgba(92,70,40,.75);
+  margin-top:14px;
+  padding:13px;
+  border-radius:34px;
+  background-color:var(--frame);
+  background-image:
+    repeating-linear-gradient(90deg, rgba(255,247,240,.58) 0 9px, rgba(255,247,240,0) 9px 18px),
+    repeating-linear-gradient(0deg, rgba(255,247,240,.58) 0 9px, rgba(255,247,240,0) 9px 18px);
+  box-shadow:
+    0 20px 34px -24px rgba(120,70,40,.75),
+    inset 0 0 0 1px rgba(255,255,255,.28);
 }
-.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px 6px}
-
-.day{
+.panel{
   position:relative;
-  aspect-ratio:1;
+  padding:19px 17px 17px;
+  border-radius:22px;
+  background:
+    radial-gradient(circle at 30% 0%, rgba(255,255,255,.85), rgba(255,255,255,0) 60%),
+    var(--paper);
+  box-shadow:inset 0 0 0 1.6px rgba(226,206,170,.85), 0 2px 6px rgba(150,120,80,.08) inset;
 }
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:11px 10px}
+
+.day{position:relative;aspect-ratio:1}
+/* hand-drawn rounded square, one wobbly line per cell */
 .day .ring{
   position:absolute;inset:0;
-  border:1.8px solid var(--c);
-  border-radius:50% 49% 51% 50%/49% 51% 49% 51%;
+  border:2.2px solid var(--c);
+  border-radius:24% 21% 26% 22%/22% 26% 21% 24%;
   transform:rotate(var(--rot));
-  opacity:.72;
+  opacity:.66;
 }
 .day .num{
-  position:absolute;left:0;right:0;top:7%;
-  text-align:center;
-  font-size:12.5px;font-weight:700;line-height:1;
+  position:absolute;left:9%;top:6%;
+  font-size:clamp(13px,3.7vw,15.5px);font-weight:700;line-height:1;
   color:var(--c);opacity:.85;
-  z-index:3;
+  z-index:4;
   transform:rotate(var(--tro));
 }
-.day.both .ring{opacity:1;border-style:solid;border-color:#c9a34a}
+.day.both .ring{opacity:.95;border-color:#c9a34a;border-width:2.4px}
 
+/* the cell is two half-width tap targets; the stamp inside each is
+   drawn much larger than its half so it can sit over the cell edge */
 .slot{
-  position:absolute;
-  width:47%;height:47%;
-  top:30%;
+  position:absolute;top:0;bottom:0;width:50%;
   border:0;padding:0;margin:0;background:none;
-  border-radius:50%;
-  display:grid;place-items:center;
-  cursor:pointer;
+  cursor:pointer;z-index:1;
 }
-.slot::after{
-  content:"";position:absolute;inset:0;border-radius:50%;
-  border:1.2px dotted rgba(150,128,94,.30);
-}
-.slot.on::after{display:none}
 .slot img{
-  width:118%;height:118%;max-width:none;display:block;
+  position:absolute;
+  width:140%;
+  height:auto;
+  aspect-ratio:1 / 1;
+  object-fit:contain;
+  display:block;
   opacity:0;transform:scale(.55) rotate(0deg);
   mix-blend-mode:multiply;
   pointer-events:none;
   transition:opacity .12s ease-out, transform .18s cubic-bezier(.2,1.5,.5,1);
 }
 .slot.on img{opacity:1;transform:scale(1) rotate(var(--srot))}
-.s1{left:1.5%;z-index:1}
-.s2{right:1.5%;z-index:2}
+.s1{left:0;z-index:2}
+.s1 img{left:-9%;bottom:-9%}
+.s2{right:0;z-index:3}
+.s2 img{right:-9%;top:-9%}
+
+/* board edge stickers */
+.bd-holly-tl{left:-13px;top:-16px;width:54px;transform:rotate(-12deg);z-index:5}
+.bd-holly-tr{right:-14px;top:-12px;width:52px;transform:rotate(14deg) scaleX(-1);z-index:5}
+.bd-tree-bl{left:-15px;bottom:-14px;width:52px;transform:rotate(4deg);z-index:5}
+.bd-tree-br{right:-14px;bottom:-16px;width:56px;transform:rotate(-5deg) scaleX(-1);z-index:5}
+.bd-snow-l{left:-11px;top:42%;width:24px;transform:rotate(-14deg);z-index:5}
+.bd-snow-r{right:-11px;top:30%;width:22px;transform:rotate(10deg);z-index:5}
+.bd-star-l{left:-8px;top:18%;width:17px;transform:rotate(8deg);z-index:5}
+.bd-star-r{right:-7px;bottom:24%;width:18px;transform:rotate(-8deg);z-index:5}
+.bd-berry-t{right:16%;top:-15px;width:40px;transform:rotate(6deg);z-index:5}
+.bd-berry-b{left:20%;bottom:-14px;width:38px;transform:rotate(-8deg);z-index:5}
+
+/* ---------- footer ---------- */
+.foot{
+  position:relative;
+  margin-top:10px;
+  height:96px;
+}
+.jam-bl{left:-4px;bottom:0;width:31%;max-width:84px;transform:rotate(5deg)}
+.jam-br{right:-4px;bottom:0;width:31%;max-width:86px;transform:rotate(-6deg)}
+.foot-berry{left:50%;transform:translateX(-50%) rotate(-3deg);bottom:16px;width:104px}
+.foot-holly{left:34%;bottom:0;width:44px;transform:rotate(-10deg)}
+.foot-snow-a{left:26%;bottom:54px;width:22px;transform:rotate(6deg);opacity:.9}
+.foot-snow-b{right:27%;bottom:52px;width:24px;transform:rotate(-8deg);opacity:.9}
+.foot-star{right:34%;bottom:6px;width:18px;transform:rotate(10deg)}
 
 @keyframes thump{
   0%{transform:scale(1.45) rotate(var(--srot))}
@@ -120,30 +172,59 @@ header{position:relative;text-align:center;padding:6px 0 4px}
   100%{transform:scale(1) rotate(var(--srot))}
 }
 .slot.thump.on img{animation:thump .3s cubic-bezier(.3,1.2,.4,1)}
+
+@media (max-width:340px){
+  .grid{gap:6px 5px}
+  .panel{padding:12px 9px 10px}
+  header{padding-top:40px}
+}
 </style>
 </head>
 <body>
 <div class="wrap">
+
   <header>
-    <svg class="doodle" width="30" height="30" viewBox="0 0 40 40" style="left:-2px;top:2px;transform:rotate(-12deg)" aria-hidden="true">
-      <g fill="none" stroke="#7d9bc4" stroke-width="2" stroke-linecap="round" opacity=".75">
-        <path d="M20 4v32M6.2 12.2l27.6 15.6M33.8 12.2L6.2 27.8"/>
-        <path d="M20 9l-3 3M20 9l3 3M20 31l-3-3M20 31l3-3M10.5 16.5l-.6 4.2M10.5 16.5l4.2-.6M29.5 23.5l.6-4.2M29.5 23.5l-4.2.6M15 11l-.3 3.4M25 29l.3-3.4"/>
-      </g>
-    </svg>
-    <svg class="doodle" width="26" height="26" viewBox="0 0 40 40" style="right:0;top:6px;transform:rotate(10deg)" aria-hidden="true">
-      <path d="M20 3l4.6 10.4 11.4 1-8.6 7.6 2.5 11.2L20 27.7 10.1 33.2l2.5-11.2L4 14.4l11.4-1z" fill="none" stroke="#d8a83c" stroke-width="2" stroke-linejoin="round"/>
-    </svg>
+    <span class="d hdr-snow-a" aria-hidden="true"><img src="deco-snow-c.png" alt=""></span>
+    <span class="d hdr-snow-b" aria-hidden="true"><img src="deco-snow-a.png" alt=""></span>
+    <span class="d hdr-star-a" aria-hidden="true"><img src="deco-star-d.png" alt=""></span>
+    <span class="d hdr-star-b" aria-hidden="true"><img src="deco-star-a.png" alt=""></span>
+    <span class="d jam-l" aria-hidden="true"><img src="deco-jam-strawberry.png" alt=""></span>
+    <span class="d jam-r" aria-hidden="true"><img src="deco-jam-cherry.png" alt=""></span>
+    <span class="d hdr-holly" aria-hidden="true"><img src="deco-holly-left.png" alt=""></span>
+    <span class="d hdr-tree" aria-hidden="true"><img src="deco-tree-tiny.png" alt=""></span>
 
     <h1 class="title" aria-label="Advent Calendar">
       <span class="row" id="t1" aria-hidden="true"></span>
       <span class="row" id="t2" aria-hidden="true"></span>
     </h1>
-    <p class="sub">12.01 &nbsp;–&nbsp; 12.24</p>
+    <p class="sub">12.01<span class="dash">–</span>12.24</p>
   </header>
 
   <div class="board">
-    <div class="grid" id="grid"></div>
+    <span class="d bd-holly-tl" aria-hidden="true"><img src="deco-holly-left.png" alt=""></span>
+    <span class="d bd-berry-t" aria-hidden="true"><img src="deco-berry-bottom.png" alt=""></span>
+    <span class="d bd-holly-tr" aria-hidden="true"><img src="deco-holly-right.png" alt=""></span>
+    <span class="d bd-star-l" aria-hidden="true"><img src="deco-star-b.png" alt=""></span>
+    <span class="d bd-snow-l" aria-hidden="true"><img src="deco-snow-b.png" alt=""></span>
+    <span class="d bd-snow-r" aria-hidden="true"><img src="deco-snow-d.png" alt=""></span>
+    <span class="d bd-star-r" aria-hidden="true"><img src="deco-star-c.png" alt=""></span>
+    <span class="d bd-tree-bl" aria-hidden="true"><img src="deco-tree-mid.png" alt=""></span>
+    <span class="d bd-berry-b" aria-hidden="true"><img src="deco-berry-tiny.png" alt=""></span>
+    <span class="d bd-tree-br" aria-hidden="true"><img src="deco-tree-right.png" alt=""></span>
+
+    <div class="panel">
+      <div class="grid" id="grid"></div>
+    </div>
+  </div>
+
+  <div class="foot">
+    <span class="d jam-bl" aria-hidden="true"><img src="deco-jam-blueberry.png" alt=""></span>
+    <span class="d jam-br" aria-hidden="true"><img src="deco-jam-apple.png" alt=""></span>
+    <span class="d foot-berry" aria-hidden="true"><img src="deco-berry-bottom.png" alt=""></span>
+    <span class="d foot-holly" aria-hidden="true"><img src="deco-holly-small.png" alt=""></span>
+    <span class="d foot-snow-a" aria-hidden="true"><img src="deco-snow-e.png" alt=""></span>
+    <span class="d foot-snow-b" aria-hidden="true"><img src="deco-snow-a.png" alt=""></span>
+    <span class="d foot-star" aria-hidden="true"><img src="deco-star-b.png" alt=""></span>
   </div>
 </div>
 
@@ -167,7 +248,7 @@ header{position:relative;text-align:center;padding:6px 0 4px}
   let publishAgain = false;
 
   /* ---------- title ---------- */
-  const red = "#cf3b3f", green = "#2d7a47";
+  const red = "#cf3b3f", green = "#2f6b45";
   function buildTitle(el, word, offset){
     el.innerHTML = "";
     [...word].forEach((ch,i)=>{
@@ -184,8 +265,8 @@ header{position:relative;text-align:center;padding:6px 0 4px}
   buildTitle(document.getElementById("t2"), "CALENDAR", 1);
 
   /* ---------- grid ---------- */
-  const COLORS = ["#cf3b3f","#2d7a47","#4d6fad","#d29a32"];
-  const DAY_COLOR = [1,2,3,4, 2,1,4,2, 3,2,1,3, 1,2,3,4, 2,1,4,2, 3,2,1,3];
+  const COLORS = ["#cf3b3f","#2f6b45","#4a6ea8","#d09a2e"];
+  const DAY_COLOR = [1,2,3, 4,2,1, 3,2,4, 1,3,2, 4,1,3, 2,4,1, 3,1,2, 4,2,3];
   const grid = document.getElementById("grid");
   const slots = {};
   const cells = {};
@@ -242,7 +323,7 @@ header{position:relative;text-align:center;padding:6px 0 4px}
 
   function payload(){
     const out = { v:1, p1:{}, p2:{} };
-    for (const p of ["p1","p2"]){
+    for (const p of ["p1","p2"]) {
       for (const k in S[p]) out[p][k] = S[p][k].o ? 1 : 0;
     }
     return JSON.stringify(out);
@@ -253,7 +334,7 @@ header{position:relative;text-align:center;padding:6px 0 4px}
      so a remote entry is stamped with the message time. */
   function applyRemote(obj, t){
     let changed = false;
-    for (const p of ["p1","p2"]){
+    for (const p of ["p1","p2"]) {
       const src = obj[p];
       if (!src) continue;
       for (const k in src){
@@ -270,7 +351,7 @@ header{position:relative;text-align:center;padding:6px 0 4px}
   }
 
   function render(){
-    for (const p of ["p1","p2"]){
+    for (const p of ["p1","p2"]) {
       for (let day = 1; day <= DAYS; day++){
         slots[p+":"+day].classList.toggle("on", isOn(p, day));
       }
@@ -289,9 +370,9 @@ header{position:relative;text-align:center;padding:6px 0 4px}
       const raw = localStorage.getItem(LS_KEY);
       if(!raw) return;
       const d = JSON.parse(raw);
-      for (const p of ["p1","p2"]){
+      for (const p of ["p1","p2"]) {
         if (!d[p]) continue;
-        for (const k in d[p]){
+        for (const k in d[p]) {
           const day = parseInt(k,10), e = d[p][k];
           if (day >= 1 && day <= DAYS && e && typeof e.t === "number") S[p][day] = { o: e.o ? 1 : 0, t: e.t };
         }
