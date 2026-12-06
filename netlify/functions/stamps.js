@@ -1,7 +1,15 @@
 /* Permanent home of the advent stamp board.
  *
- *   GET  /api/stamps  ->  { ok:true, state:{ v:2, p1:{...}, p2:{...} } }
+ *   GET  /api/stamps  ->  { ok:true, state:{ v:2, p1:{...}, p2:{...},
+ *                                            ratings:{...}, rt:{...} } }
  *   POST /api/stamps  ->  same body as GET, after merging the save in
+ *
+ * The stamps live in p1/p2 exactly as before. The jam review book adds two
+ * more fields beside them: ratings (day -> { red:1..5, green:1..5 }) and rt
+ * (day -> { red:ms, green:ms }, when each score was set). They are merged
+ * with the same later-wins rule as a stamp day, so an old copy on a phone
+ * can never wipe a score the other phone gave. A GET answer for a board
+ * with no scores yet simply leaves both fields empty.
  *
  * The board is one blob in Netlify Blobs (site-wide store, so it survives
  * every deploy). Each day keeps the moment it was last changed, and a save is
@@ -28,7 +36,25 @@ function store() {
 }
 
 function empty() {
-  return { v: 2, p1: {}, p2: {}, updated: 0 };
+  return { v: 2, p1: {}, p2: {}, ratings: {}, rt: {}, updated: 0 };
+}
+
+/* a score is a whole 1..5; anything else means "no score" */
+function scoreOf(v) {
+  const n = Math.round(Number(v));
+  return (isFinite(n) && n >= 1 && n <= 5) ? n : 0;
+}
+function timeOf(v, now) {
+  let t = Math.floor(Number(v));
+  if (!isFinite(t) || t < 0) t = 0;
+  /* a phone whose clock is far ahead must not freeze a score for years */
+  if (t > now + DAY_MS) t = now;
+  return t;
+}
+function dayKey(k) {
+  const day = Number(k);
+  if (!(day >= 1 && day <= DAYS) || String(day) !== String(k).trim()) return 0;
+  return day;
 }
 
 /* only the days 1..24 of the two people, each as {o:0|1, t:ms} */
@@ -52,6 +78,31 @@ function clean(raw) {
       out[p][day] = { o: o, t: t };
     }
   }
+  /* the book's scores, and the moment each one was set */
+  const rs = (raw.ratings && typeof raw.ratings === "object") ? raw.ratings : {};
+  const rt = (raw.rt && typeof raw.rt === "object") ? raw.rt : {};
+  const rateDays = {};
+  for (const k in rs) rateDays[k] = 1;
+  for (const k in rt) rateDays[k] = 1;
+  for (const k in rateDays) {
+    const day = dayKey(k);
+    if (!day) continue;
+    const rv = (rs[k] && typeof rs[k] === "object") ? rs[k] : {};
+    const tv = (rt[k] && typeof rt[k] === "object") ? rt[k] : {};
+    for (const p of ["red", "green"]) {
+      const v = scoreOf(rv[p]);
+      const t = timeOf(tv[p], now);
+      if (v > 0) {
+        if (!out.ratings[day]) out.ratings[day] = {};
+        out.ratings[day][p] = v;
+      }
+      if (t > 0) {
+        if (!out.rt[day]) out.rt[day] = {};
+        out.rt[day][p] = t;
+      }
+    }
+  }
+
   const u = Number(raw.updated);
   out.updated = (isFinite(u) && u > 0) ? Math.floor(u) : 0;
   return out;
@@ -73,6 +124,36 @@ function merge(base, incoming) {
       /* same moment on both sides: a pressed stamp is never dropped */
       else if (b.t === a.t && b.o === 1 && a.o === 0) out[p][k] = { o: 1, t: a.t };
       else out[p][k] = { o: a.o, t: a.t };
+    }
+  }
+
+  /* the book: a score is merged per day and per person, the later one wins,
+     and a score only one phone knows about is kept */
+  const days = {};
+  for (const k in base.ratings) days[k] = 1;
+  for (const k in base.rt) days[k] = 1;
+  for (const k in incoming.ratings) days[k] = 1;
+  for (const k in incoming.rt) days[k] = 1;
+  for (const k in days) {
+    for (const p of ["red", "green"]) {
+      const aV = (base.ratings[k] && base.ratings[k][p]) || 0;
+      const aT = (base.rt[k] && base.rt[k][p]) || 0;
+      const bV = (incoming.ratings[k] && incoming.ratings[k][p]) || 0;
+      const bT = (incoming.rt[k] && incoming.rt[k][p]) || 0;
+      let v, t;
+      if (bT > aT) { v = bV; t = bT; }
+      else if (aT > bT) { v = aV; t = aT; }
+      /* same moment on both sides: a score is never dropped for a blank */
+      else if (bV > 0 && aV === 0) { v = bV; t = aT; }
+      else { v = aV; t = aT; }
+      if (v > 0) {
+        if (!out.ratings[k]) out.ratings[k] = {};
+        out.ratings[k][p] = v;
+      }
+      if (t > 0) {
+        if (!out.rt[k]) out.rt[k] = {};
+        out.rt[k][p] = t;
+      }
     }
   }
   return out;
