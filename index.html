@@ -1025,7 +1025,7 @@ button.star{cursor:pointer}
       '<svg class="pg-rule" viewBox="0 0 180 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">' +
         '<path d="M2 5.4c10-2.6 19 1.4 28-.4s18 2.3 28 .2 19 2 28-.2 18 1.7 27-.3 18 .6 27-.5"/></svg>' +
       '<div class="pg-rows">' + row("red") + row("green") + '</div>' +
-      (me ? "" : '<div class="pg-note">별점을 매기려면 먼저 위에서 내 잼 도장을 골라 줘</div>') +
+      (me ? "" : '<div class="pg-note">별점은 책을 덮고 위에서 내 잼 도장을 고른 뒤에 매길 수 있어</div>') +
       '<div class="pg-foot"><span>' + day + ' / ' + DAYS + '</span></div>';
   }
 
@@ -1114,9 +1114,11 @@ button.star{cursor:pointer}
   /* one star at a time: tap 4 to give four, tap the same star again to clear */
   pageA.addEventListener("click", (ev)=>{
     const b = ev.target.closest(".star");
-    if (!b || b.tagName !== "BUTTON") return;
+    if (!b) return;
     ev.preventDefault();
+    /* no stamp chosen yet: the book steps aside so the two stamps can be picked */
     if (!me){ closeBook(); hintMe(); return; }
+    if (b.tagName !== "BUTTON") return;
     const v = parseInt(b.dataset.v, 10);
     if (!(v >= 1 && v <= 5)) return;
     setRating(curDay, me, ratingOf(curDay, me) === v ? 0 : v, Date.now());
