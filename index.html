@@ -257,6 +257,178 @@ footer{
   .me{gap:20px}
   .me-btn{width:48px;height:48px}
 }
+
+/* ---------- the little book under the cabin ---------- */
+.bookbar{
+  display:flex;justify-content:center;align-items:center;
+  margin:-8px 0 0;padding:0 0 12px;position:relative;z-index:30;
+}
+.book-btn{
+  width:50px;height:auto;padding:0;margin:0;border:0;background:none;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+  transition:transform .15s ease;
+}
+.book-btn img{
+  display:block;width:100%;height:auto;pointer-events:none;
+  animation:bookFloat 4.8s ease-in-out infinite;
+}
+.book-btn:active{transform:scale(.9)}
+@keyframes bookFloat{
+  0%,100%{transform:translateY(0) rotate(-.7deg)}
+  50%{transform:translateY(3px) rotate(.7deg)}
+}
+
+/* ---------- the jam review book ---------- */
+body.book-open{overflow:hidden}
+.book-modal{
+  position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;overflow:auto;
+  padding:calc(env(safe-area-inset-top) + 16px) 10px calc(env(safe-area-inset-bottom) + 16px);
+  background:radial-gradient(130% 100% at 50% -10%, rgba(25,44,96,.965), rgba(3,8,24,.98) 72%);
+  -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);
+}
+.book-modal.open{display:flex}
+.starfield{position:absolute;inset:0;pointer-events:none;opacity:.85}
+.starfield i{
+  position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;
+  box-shadow:0 0 3px rgba(255,255,255,.9);
+}
+.starfield i.big{width:3px;height:3px}
+.starfield i.warm{background:#ffe6a8;box-shadow:0 0 4px rgba(255,214,130,.9)}
+.bk-close{
+  position:absolute;top:calc(env(safe-area-inset-top) + 12px);right:12px;
+  width:44px;height:44px;z-index:12;
+  border:0;background:none;cursor:pointer;
+  color:#f6e9c8;font:700 21px/1 'Gaegu',sans-serif;opacity:.72;
+  -webkit-tap-highlight-color:transparent;transition:opacity .15s ease,transform .15s ease;
+}
+.bk-close:active{opacity:1;transform:scale(.9)}
+
+/* the open book: red crayon cover, a sliver of the left page, the cream page */
+.book{
+  position:relative;z-index:2;
+  width:min(92vw,420px);height:min(52vh,410px);min-height:372px;
+  touch-action:pan-y;
+  -webkit-user-select:none;user-select:none;
+  animation:bookIn .32s cubic-bezier(.2,1.2,.4,1) both;
+}
+@keyframes bookIn{from{opacity:0;transform:scale(.955) translateY(6px)}to{opacity:1;transform:none}}
+.book .cover{
+  position:absolute;inset:-6px -8px -10px -6px;border-radius:14px 20px 20px 12px;
+  background:linear-gradient(90deg,#7c2d1c 0%,#a53c26 9%,#bd4c31 50%,#a1391f 92%,#782819 100%);
+  box-shadow:0 18px 44px rgba(0,0,0,.52), 0 0 0 1px rgba(58,16,9,.45), 0 1px 0 rgba(255,214,160,.12) inset;
+}
+.book .page-far{
+  position:absolute;left:0;top:0;bottom:0;width:8.5%;border-radius:10px 0 0 10px;
+  background:linear-gradient(90deg,#d9bd86,#f2e0b4 52%,#e6cf9f);
+  box-shadow:inset -8px 0 12px rgba(112,74,28,.22);
+}
+.book .page-wrap{
+  position:absolute;left:8%;right:0;top:0;bottom:0;overflow:hidden;
+  border-radius:0 12px 12px 0;perspective:1300px;
+  background:#f8eac3;
+  box-shadow:0 0 0 1px rgba(96,60,22,.12), inset 0 0 40px rgba(150,102,38,.10);
+}
+.book .page-wrap::before{
+  content:"";position:absolute;left:0;top:0;bottom:0;width:18px;z-index:7;pointer-events:none;
+  background:linear-gradient(90deg,rgba(120,80,32,.24),rgba(120,80,32,0));
+  box-shadow:-1px 0 0 rgba(120,80,32,.18);
+}
+.book .page-wrap::after{
+  content:"";position:absolute;left:0;right:0;bottom:0;height:8px;z-index:7;pointer-events:none;
+  background:repeating-linear-gradient(to bottom,#f1e2ba 0 1px,#dcc38f 1px 2px);opacity:.8;
+}
+
+/* the cream page itself: warm 2D crayon paper */
+.pg{
+  position:absolute;inset:0;display:flex;flex-direction:column;
+  padding:clamp(18px,3.8vh,28px) clamp(30px,8.4vw,40px) clamp(14px,2.6vh,20px);
+  color:#5c3a1e;
+  background-color:#f9ebc5;
+  background-image:
+    radial-gradient(120% 66% at 50% 0%, rgba(255,255,255,.55), rgba(255,255,255,0) 62%),
+    radial-gradient(94% 50% at 50% 108%, rgba(184,132,62,.16), rgba(184,132,62,0) 72%),
+    url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPScxNDAnIGhlaWdodD0nMTQwJz48ZmlsdGVyIGlkPSduJz48ZmVUdXJidWxlbmNlIHR5cGU9J2ZyYWN0YWxOb2lzZScgYmFzZUZyZXF1ZW5jeT0nMC45JyBudW1PY3RhdmVzPScyJyBzdGl0Y2hUaWxlcz0nc3RpdGNoJy8+PGZlQ29sb3JNYXRyaXggdHlwZT0nc2F0dXJhdGUnIHZhbHVlcz0nMCcvPjwvZmlsdGVyPjxyZWN0IHdpZHRoPScxNDAnIGhlaWdodD0nMTQwJyBmaWx0ZXI9J3VybCgjbiknIG9wYWNpdHk9JzAuMDcnLz48L3N2Zz4=");
+}
+.pg-day{
+  font-weight:700;line-height:1;letter-spacing:2.4px;
+  font-size:clamp(26px,7.4vw,33px);
+  transform:rotate(-.8deg);transform-origin:0 60%;
+}
+.pg-jam{
+  margin-top:9px;line-height:1.32;color:#7b5229;
+  font-size:clamp(14.5px,4.4vw,18px);
+}
+.pg-jam.none{opacity:.42;font-size:clamp(12.5px,3.7vw,14px);letter-spacing:.3px}
+.pg-rule{display:block;width:62%;height:8px;margin-top:13px;color:#a9793f;opacity:.32}
+
+.pg-rows{
+  margin:auto 0;display:flex;flex-direction:column;
+  gap:clamp(16px,3.2vh,28px);
+}
+.pg-row{display:flex;align-items:center;gap:clamp(5px,2vw,10px)}
+.jarwrap{display:flex;flex-direction:column;align-items:center;gap:1px;flex:0 0 auto;width:clamp(40px,10.8vw,46px)}
+.jarwrap .jar{display:block;width:100%;height:auto}
+.jarwrap em{font-style:normal;font-size:10px;line-height:1;letter-spacing:.4px;color:#8a6438;opacity:.72}
+.stars{display:flex;align-items:center;gap:0}
+.star{
+  display:flex;align-items:center;justify-content:center;
+  width:clamp(34px,10.6vw,41px);height:clamp(34px,10.6vw,41px);
+  padding:0;margin:0;border:0;background:none;
+  -webkit-tap-highlight-color:transparent;
+  transition:transform .13s ease;
+}
+button.star{cursor:pointer}
+.star svg{display:block;width:76%;height:76%;overflow:visible;transform:rotate(var(--r,0deg))}
+.star path{
+  fill:none;stroke:#b98a52;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round;
+  transition:fill .12s ease,stroke .12s ease;
+}
+.star.on path{fill:#f5b92f;stroke:#c8891a}
+.star:active{transform:scale(.86)}
+.star.ro{cursor:default}
+.star.ro path{stroke:#c5a37a}
+.star.ro.on path{fill:#efc65f;stroke:#c8891a;opacity:.85}
+
+.pg-foot{
+  margin-top:auto;display:flex;align-items:center;justify-content:center;gap:11px;
+  font-size:13px;letter-spacing:.6px;color:#8a6438;opacity:.72;
+}
+.pg-foot::before,.pg-foot::after{content:"";width:24px;height:1px;background:currentColor;opacity:.45}
+.pg-note{
+  margin-top:auto;text-align:center;font-size:12.5px;line-height:1.45;
+  color:#9a6a3c;opacity:.8;
+}
+
+/* a page lifts at the spine and swings left, the next page is already under it */
+.leaf{position:absolute;inset:0;transform-origin:left center;transform-style:preserve-3d;opacity:0;pointer-events:none;z-index:6;
+  box-shadow:10px 0 20px -6px rgba(96,62,26,.45)}
+.leaf .pg{background-color:#f9ebc5;box-shadow:inset -18px 0 26px -18px rgba(96,62,26,.35)}
+.leaf.fwd{opacity:1;animation:leafOut .5s cubic-bezier(.42,.04,.34,1) both}
+.leaf.back{opacity:1;animation:leafIn .5s cubic-bezier(.42,.04,.34,1) both}
+@keyframes leafOut{0%{transform:rotateY(0);opacity:1}86%{opacity:1}100%{transform:rotateY(-96deg);opacity:0}}
+@keyframes leafIn{0%{transform:rotateY(-96deg);opacity:0}14%{opacity:1}100%{transform:rotateY(0);opacity:1}}
+
+.bk-nav{
+  position:absolute;top:50%;width:36px;height:62px;z-index:9;
+  display:flex;align-items:center;justify-content:center;
+  padding:0;margin:0;border:0;background:none;cursor:pointer;
+  color:#63401f;opacity:.45;
+  -webkit-tap-highlight-color:transparent;
+  transition:opacity .15s ease;
+}
+.bk-nav svg{display:block;width:22px;height:22px;overflow:visible}
+.bk-nav svg path{fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.bk-nav.prev{left:0;transform:translateY(-50%)}
+.bk-nav.next{right:0;transform:translateY(-50%)}
+.bk-nav:active{opacity:.95}
+.bk-nav[disabled]{opacity:.12;pointer-events:none}
+
+@media (prefers-reduced-motion:reduce){
+  .book-btn img{animation:none}
+  .book{animation:none}
+  .leaf.fwd{animation-duration:.01s}
+  .leaf.back{animation-duration:.01s}
+}
 </style>
 </head>
 <body>
@@ -292,6 +464,32 @@ footer{
       </div>
       <div class="bulbs" id="bulbs" aria-hidden="true"></div>
     </div>
+  </div>
+
+  <div class="bookbar">
+    <button type="button" class="book-btn" id="bookBtn" aria-label="잼 리뷰 책 열기">
+      <img src="book-icon.webp" alt="" draggable="false">
+    </button>
+  </div>
+</div>
+
+<!-- the jam review book: one cream page per day, a rating for each of us -->
+<div class="book-modal" id="bookModal" role="dialog" aria-modal="true" aria-label="잼 리뷰 책" aria-hidden="true">
+  <div class="starfield" id="starfield" aria-hidden="true"></div>
+  <button type="button" class="bk-close" id="bookClose" aria-label="책 덮기">✕</button>
+  <div class="book" id="book">
+    <div class="cover" aria-hidden="true"></div>
+    <div class="page-far" aria-hidden="true"></div>
+    <div class="page-wrap">
+      <div class="pg" id="pageA"></div>
+      <div class="leaf" id="leaf" aria-hidden="true"><div class="pg" id="leafFront"></div></div>
+    </div>
+    <button type="button" class="bk-nav prev" id="bkPrev" aria-label="이전 날">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.6 4.4 7.8 12l6.8 7.6"/></svg>
+    </button>
+    <button type="button" class="bk-nav next" id="bkNext" aria-label="다음 날">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.4 4.4 16.2 12l-6.8 7.6"/></svg>
+    </button>
   </div>
 </div>
 
@@ -379,6 +577,11 @@ footer{
   let me = null;                 /* "red" | "green" | null */
 
   let S = { p1:{}, p2:{} };      /* day -> {o:0|1, t:ms} */
+  /* the book's scores: one to five stars per person per day, and the moment
+     each was set, so the two phones merge them the same way they merge stamps */
+  let R = {};                    /* day -> {red:1..5, green:1..5} */
+  let RT = {};                   /* day -> {red:ms, green:ms} */
+  let bookOpen = false;          /* the jam review book is on screen */
   let lastSeen = 0;
   let publishing = false, publishAgain = false, lastPublished = "";
 
@@ -555,7 +758,7 @@ footer{
 
   /* ---------- local cache ---------- */
   function save(){
-    try{ localStorage.setItem(LS_KEY, JSON.stringify(S)); }catch(e){}
+    try{ localStorage.setItem(LS_KEY, JSON.stringify({ p1:S.p1, p2:S.p2, ratings:R, rt:RT })); }catch(e){}
   }
   function load(){
     try{
@@ -569,7 +772,35 @@ footer{
           if (day >= 1 && day <= DAYS && e && typeof e.t === "number") S[p][day] = { o: e.o ? 1 : 0, t: e.t };
         }
       }
+      const rs = d.ratings || {}, rt = d.rt || {};
+      const keys = {};
+      for (const k in rs) keys[k] = 1;
+      for (const k in rt) keys[k] = 1;
+      for (const k in keys){
+        const day = parseInt(k, 10);
+        if (!(day >= 1 && day <= DAYS)) continue;
+        for (const who of ["red","green"]){
+          const v = (rs[k] && typeof rs[k][who] === "number") ? Math.round(rs[k][who]) : 0;
+          const t = (rt[k] && typeof rt[k][who] === "number") ? Math.floor(rt[k][who]) : 0;
+          setRating(day, who, (v >= 1 && v <= 5) ? v : 0, (t > 0) ? t : 0);
+        }
+      }
     }catch(e){}
+  }
+
+  /* ---------- the stars of one day ---------- */
+  function ratingOf(day, who){ return (R[day] && R[day][who]) || 0; }
+  function rateTime(day, who){ return (RT[day] && RT[day][who]) || 0; }
+  function setRating(day, who, v, t){
+    if (!RT[day]) RT[day] = {};
+    RT[day][who] = t;
+    if (v > 0){
+      if (!R[day]) R[day] = {};
+      R[day][who] = v;
+    } else if (R[day]){
+      delete R[day][who];
+      if (!Object.keys(R[day]).length) delete R[day];
+    }
   }
 
   /* ---------- publish to ntfy ---------- */
@@ -602,9 +833,40 @@ footer{
     });
   }
   function serverPayload(){
-    const out = { v:2, p1:{}, p2:{} };
+    const out = { v:2, p1:{}, p2:{}, ratings:{}, rt:{} };
     for (const p of ["p1","p2"]) for (const k in S[p]) out[p][k] = { o: S[p][k].o ? 1 : 0, t: S[p][k].t };
+    for (const k in R) out.ratings[k] = { red: ratingOf(+k, "red"), green: ratingOf(+k, "green") };
+    for (const k in RT) out.rt[k] = { red: rateTime(+k, "red"), green: rateTime(+k, "green") };
     return JSON.stringify(out);
+  }
+  /* the same day-by-day, person-by-person merge as the stamps: the later score
+     wins, a score one phone never saw is kept, and a cleared score stays cleared */
+  function mergeRatings(obj){
+    const rs = (obj.ratings && typeof obj.ratings === "object") ? obj.ratings : null;
+    const rts = (obj.rt && typeof obj.rt === "object") ? obj.rt : null;
+    if (!rs && !rts) return false;
+    const keys = {};
+    for (const k in rs || {}) keys[k] = 1;
+    for (const k in rts || {}) keys[k] = 1;
+    let changed = false;
+    for (const k in keys){
+      const day = parseInt(k, 10);
+      if (!(day >= 1 && day <= DAYS)) continue;
+      for (const who of ["red","green"]){
+        const rawV = (rs && rs[k]) ? rs[k][who] : 0;
+        const v = (typeof rawV === "number" && rawV >= 1 && rawV <= 5) ? Math.round(rawV) : 0;
+        const rawT = (rts && rts[k]) ? rts[k][who] : 0;
+        const t = (typeof rawT === "number" && rawT > 0) ? Math.floor(rawT) : 0;
+        const curV = ratingOf(day, who), curT = rateTime(day, who);
+        if (t > curT){
+          if (v !== curV || t !== curT){ setRating(day, who, v, t); changed = true; }
+        } else if (t === curT && v > 0 && curV === 0){
+          setRating(day, who, v, t); changed = true;
+        }
+      }
+    }
+    if (changed && bookOpen) paintStars();
+    return changed;
   }
   function mergeServer(obj){
     if (!obj || typeof obj !== "object") return false;
@@ -624,6 +886,7 @@ footer{
         else if (t === cur.t && o === 1 && cur.o === 0){ cur.o = 1; changed = true; }
       }
     }
+    changed = mergeRatings(obj) || changed;
     if (changed){ render(); save(); }
     return changed;
   }
@@ -706,6 +969,204 @@ footer{
     /* only a tap that finishes or reopens the day moves the paper stamp */
     if (wasBoth !== isBoth) playStamp(el, isBoth ? "stick" : "peel");
   }
+
+  /* ------------------------------------------------------------------
+     the jam review book
+     One cream page per day: the jam opened that morning, and five crayon
+     stars for each of us. Mine can be tapped, the other one is read only.
+     A swipe or the arrows turn the page at the spine; the scores are kept
+     in the same board on the server, day by day, so neither phone can wipe
+     the other's stars.
+     ------------------------------------------------------------------ */
+  /* 빵이 님이 알려주는 날의 잼 이름을 여기에 적는다 (예: 3: "구아바 잼") */
+  const JAM = {
+    3: "구아바 잼",
+    5: "배 · 만다린 · 시나몬 잼"
+  };
+
+  const bookModal  = document.getElementById("bookModal");
+  const bookEl     = document.getElementById("book");
+  const pageA      = document.getElementById("pageA");
+  const leaf       = document.getElementById("leaf");
+  const leafFront  = document.getElementById("leafFront");
+  const btnPrev    = document.getElementById("bkPrev");
+  const btnNext    = document.getElementById("bkNext");
+  let curDay = 1, flipping = false, bookTimer = 0, pageQueue = 0;
+
+  const STAR_PATH = "M12 2.9 14.7 8.4 20.7 9.3 16.4 13.5 17.4 19.4 12 16.6 6.6 19.4 7.6 13.5 3.3 9.3 9.3 8.4Z";
+
+  function todayDay(){
+    const d = new Date().getDate();
+    return Math.min(DAYS, Math.max(1, d));
+  }
+
+  function pageHTML(day){
+    const jam = JAM[day] || "";
+    const svg = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + STAR_PATH + '"/></svg>';
+    function row(who){
+      const mine = (me === who);
+      const v = ratingOf(day, who);
+      let stars = "";
+      for (let k = 1; k <= 5; k++){
+        /* every star sits a little its own way, like it was drawn by hand */
+        const r = (((day * 7 + k * 13) % 9) - 4) * 0.55;
+        const on = k <= v;
+        stars += mine
+          ? '<button type="button" class="star' + (on ? " on" : "") + '" data-v="' + k + '" style="--r:' + r.toFixed(2) + 'deg" aria-label="' + k + '점" aria-pressed="' + (k === v) + '">' + svg + '</button>'
+          : '<span class="star ro' + (on ? " on" : "") + '" style="--r:' + r.toFixed(2) + 'deg">' + svg + '</span>';
+      }
+      return '<div class="pg-row" data-who="' + who + '">' +
+        '<span class="jarwrap"><img class="jar" src="stamp-' + who + '.webp" alt="" draggable="false"><em>' +
+          (who === "red" ? "빵이" : "친구") + '</em></span>' +
+        '<span class="stars">' + stars + '</span></div>';
+    }
+    return '<div class="pg-day">DAY ' + pad2(day) + '</div>' +
+      '<div class="pg-jam' + (jam ? "" : " none") + '">' + (jam || "아직 등록 전") + '</div>' +
+      '<svg class="pg-rule" viewBox="0 0 180 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">' +
+        '<path d="M2 5.4c10-2.6 19 1.4 28-.4s18 2.3 28 .2 19 2 28-.2 18 1.7 27-.3 18 .6 27-.5"/></svg>' +
+      '<div class="pg-rows">' + row("red") + row("green") + '</div>' +
+      (me ? "" : '<div class="pg-note">별점을 매기려면 먼저 위에서 내 잼 도장을 골라 줘</div>') +
+      '<div class="pg-foot"><span>' + day + ' / ' + DAYS + '</span></div>';
+  }
+
+  /* the stars are repainted in place, so a score from the other phone never
+     rebuilds the page under a finger */
+  function paintStars(){
+    [].forEach.call(pageA.querySelectorAll(".pg-row"), (row)=>{
+      const v = ratingOf(curDay, row.dataset.who);
+      [].forEach.call(row.querySelectorAll(".star"), (el, i)=>{
+        const k = i + 1;
+        el.classList.toggle("on", k <= v);
+        if (el.tagName === "BUTTON") el.setAttribute("aria-pressed", k === v ? "true" : "false");
+      });
+    });
+  }
+  function paintNav(){
+    btnPrev.disabled = curDay <= 1;
+    btnNext.disabled = curDay >= DAYS;
+  }
+
+  /* a page hinges at the spine and swings left; the next page is already
+     underneath, so it is uncovered from the right edge as the leaf turns */
+  function goTo(day, dir){
+    if (day < 1 || day > DAYS) return;
+    /* a quick second tap is not dropped: it waits for the page to finish */
+    if (flipping){ pageQueue += (dir > 0 ? 1 : -1); return; }
+    if (day === curDay) return;
+    const from = curDay;
+    curDay = day;
+    flipping = true;
+    leafFront.innerHTML = pageHTML(dir > 0 ? from : day);
+    pageA.innerHTML = pageHTML(day);
+    paintNav();
+    leaf.classList.remove("fwd", "back");
+    void leaf.offsetWidth;
+    leaf.classList.add(dir > 0 ? "fwd" : "back");
+    let done = false;
+    const finish = ()=>{
+      if (done) return;
+      done = true;
+      leaf.classList.remove("fwd", "back");
+      flipping = false;
+      if (pageQueue){
+        const d = pageQueue > 0 ? 1 : -1;
+        pageQueue -= d;
+        const next = curDay + d;
+        if (next >= 1 && next <= DAYS) goTo(next, d); else pageQueue = 0;
+      }
+    };
+    leaf.addEventListener("animationend", finish, { once: true });
+    setTimeout(finish, 640);
+  }
+
+  function openBook(){
+    curDay = todayDay();
+    pageA.innerHTML = pageHTML(curDay);
+    paintNav();
+    bookOpen = true;
+    bookModal.classList.add("open");
+    bookModal.setAttribute("aria-hidden", "false");
+    document.body.classList.add("book-open");
+    pullServer();
+    if (!bookTimer) bookTimer = setInterval(()=>{
+      if (document.visibilityState === "visible") pullServer();
+    }, 7000);
+  }
+  function closeBook(){
+    if (!bookOpen) return;
+    bookOpen = false;
+    bookModal.classList.remove("open");
+    bookModal.setAttribute("aria-hidden", "true");
+    document.body.classList.remove("book-open");
+    clearInterval(bookTimer);
+    bookTimer = 0;
+    leaf.classList.remove("fwd", "back");
+    flipping = false;
+    pageQueue = 0;
+  }
+
+  document.getElementById("bookBtn").addEventListener("click", (ev)=>{ ev.preventDefault(); openBook(); });
+  document.getElementById("bookClose").addEventListener("click", closeBook);
+  bookModal.addEventListener("click", (ev)=>{ if (ev.target === bookModal) closeBook(); });
+  btnPrev.addEventListener("click", ()=>goTo(curDay - 1, -1));
+  btnNext.addEventListener("click", ()=>goTo(curDay + 1, 1));
+
+  /* one star at a time: tap 4 to give four, tap the same star again to clear */
+  pageA.addEventListener("click", (ev)=>{
+    const b = ev.target.closest(".star");
+    if (!b || b.tagName !== "BUTTON") return;
+    ev.preventDefault();
+    if (!me){ closeBook(); hintMe(); return; }
+    const v = parseInt(b.dataset.v, 10);
+    if (!(v >= 1 && v <= 5)) return;
+    setRating(curDay, me, ratingOf(curDay, me) === v ? 0 : v, Date.now());
+    paintStars();
+    save();
+    pushServer();
+    if (navigator.vibrate){ try{ navigator.vibrate(8); }catch(e){} }
+  });
+
+  /* a sideways swipe carries the page over */
+  let swX = 0, swY = 0, swT = 0, swOn = false;
+  bookEl.addEventListener("touchstart", (ev)=>{
+    if (ev.touches.length !== 1){ swOn = false; return; }
+    swOn = true;
+    swX = ev.touches[0].clientX;
+    swY = ev.touches[0].clientY;
+    swT = Date.now();
+  }, { passive: true });
+  bookEl.addEventListener("touchend", (ev)=>{
+    if (!swOn) return;
+    swOn = false;
+    const t = ev.changedTouches[0];
+    const dx = t.clientX - swX, dy = t.clientY - swY;
+    if (Date.now() - swT > 1000) return;
+    if (Math.abs(dx) < 42 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    goTo(curDay + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
+  }, { passive: true });
+
+  document.addEventListener("keydown", (ev)=>{
+    if (!bookOpen) return;
+    if (ev.key === "Escape") closeBook();
+    else if (ev.key === "ArrowRight"){ ev.preventDefault(); goTo(curDay + 1, 1); }
+    else if (ev.key === "ArrowLeft"){ ev.preventDefault(); goTo(curDay - 1, -1); }
+  });
+
+  /* a scatter of stars in the night behind the book */
+  (function starfield(){
+    const box = document.getElementById("starfield");
+    let seed = 20261224;
+    const rnd = ()=>{ seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+    for (let i = 0; i < 64; i++){
+      const s = document.createElement("i");
+      s.style.left = (rnd() * 100).toFixed(2) + "%";
+      s.style.top = (rnd() * 100).toFixed(2) + "%";
+      s.style.opacity = (0.22 + rnd() * 0.62).toFixed(2);
+      if (rnd() > 0.74) s.classList.add("big");
+      if (rnd() > 0.8) s.classList.add("warm");
+      box.appendChild(s);
+    }
+  })();
 
   /* ---------- boot ---------- */
   buildCells();

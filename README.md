@@ -6,6 +6,8 @@ December calendar (12.01 – 12.24) from their phones.
 - `index.html` — the whole board (no build step, no text input of any kind)
 - `netlify/functions/stamps.js`, `netlify.toml`, `package.json` — the permanent copy of the
   board in Netlify Blobs, served at `/api/stamps`
+- `book-icon.webp` — the little open book under the cabin that opens the jam review book
+  (no words on it; about 50 px wide)
 - `board.webp` — the board picture: a gingerbread house in an oil-pastel winter night, with the
   twenty-four day circles (and their hand-written numbers) painted into the house front
 - `doodles.png` — the twenty-four crayon doodles a finished day can show, as one 6×4 sprite
@@ -99,12 +101,34 @@ stamps are still there months later.
 
 Nothing is typed anywhere: a stamp is one tap, taking it off is the same tap again.
 
+## The jam review book
+
+The small book drawn on the sky under the cabin opens a cream page for each day, 12.01–12.24.
+It is one book on a winter night: a red crayon cover, the left page's edge showing, and the
+page itself in warm paper with a little grain. Each page says `DAY 01` … `DAY 24`, the jam
+opened that morning, and five stars for each of us. There is no memo field and nothing to
+type.
+
+- **The jam names** are one line of data in `index.html` (`const JAM = { 3: "구아바 잼", … }`).
+  A day that has no name yet reads `아직 등록 전`; adding a name later is one edit.
+- **The stars** are one point each. The page belongs to whoever the phone is (`?me=red` or
+  `?me=green`, or the jam stamp chosen at the top): only that person's row can be tapped, the
+  other row only shows. Tapping the star you already gave takes the score back to none.
+- **The page turns** at the spine: a leaf lifts and swings left while the next page waits
+  under it. The arrows at the page's edges turn it, a sideways swipe turns it, and the arrow
+  keys do on a keyboard. `3 / 24` at the foot says where we are, and the book opens on today.
+- **The scores are kept with the stamps** in the same Netlify Blobs board
+  (`ratings` and `rt` beside `p1`/`p2`), merged per day and per person with the same
+  later-change-wins rule, so neither phone can wipe the other's stars. A board saved before
+  the book existed still loads exactly as before.
+
 ## Checking a change
 
 The checking scripts live in the working copy (`tools/`), not in this repo:
 
 - `shot_dev.py` serves the page on a throwaway ntfy topic with the server store switched off and
   screenshots any state of the board, so the live board is never touched.
-- `test_page.py` checks the taps, the finished-day stamp, the snow and the glow layers.
+- `test_page.py` checks the taps, the finished-day stamp, the snow, the glow layers and the
+  book (opening, turning, scoring, read-only row, saving, and the function's merge).
 - `measure_board.py` re-measures the circles (and reads the day numbers off the picture) if the
   board is redrawn, and `inject_board.py` writes the result into the page.
