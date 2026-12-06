@@ -3,324 +3,242 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#fbf3e2">
+<meta name="theme-color" content="#0b2a57">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Advent">
 <link rel="apple-touch-icon" href="icon-180.png">
-<link rel="preload" as="image" href="deco-house.webp">
-<title>Advent Calendar</title>
+<link rel="preload" as="image" href="board.webp">
+<title>어드벤트 캘린더</title>
 <style>
 @font-face{font-family:'Gaegu';src:url('gaegu-400.woff2') format('woff2');font-weight:400;font-display:swap}
 @font-face{font-family:'Gaegu';src:url('gaegu-700.woff2') format('woff2');font-weight:700;font-display:swap}
 
 :root{
-  --paper:#fbf3e2;          /* the sheet everything is drawn on */
-  --card:#fdf8ec;           /* the calendar board */
-  --cell:#fffcf4;           /* one day */
-  --stampish:#fffcf2;       /* the little stamp paper */
-  --ink:#6d5740;
+  --night-1:#1b2a5e;
+  --night-2:#0e1734;
+  --cream:#fbf3e2;
   --red:#d9433c;
   --green:#2f7d4e;
-  --blue:#3f6fb0;
-  --yellow:#dfa02a;
-  --pink:#e27a90;
-  --mint:#7cb99a;
-  --sky:#bcd6e2;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;overflow-x:hidden}
 body{
   min-height:100dvh;
-  background:var(--paper);
-  color:var(--ink);
+  color:var(--cream);
   font-family:'Gaegu',-apple-system,'Apple SD Gothic Neo',sans-serif;
   -webkit-user-select:none;user-select:none;
   touch-action:manipulation;
-  padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  background:
+    radial-gradient(140% 60% at 50% -8%, #1c3f78 0%, #0b2a57 36%, #06183a 72%, #040f22 100%);
+  background-attachment:fixed;
+  padding:env(safe-area-inset-top) 0 calc(env(safe-area-inset-bottom) + 10px);
 }
 
-/* ---------- the paper ---------- */
-.paper{position:fixed;inset:0;z-index:-2;background:var(--paper)}
-.paper::after{
-  content:"";position:absolute;inset:0;
-  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='190' height='190'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.86' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='190' height='190' filter='url(%23n)' opacity='0.055'/></svg>");
-  mix-blend-mode:multiply;opacity:.55;pointer-events:none;
-}
-.svgdefs{position:absolute;width:0;height:0;overflow:hidden}
-/* one sheet of paper: a light grain over everything, so the board, the
-   doodles and the crayon lines share the same tooth */
-.grain{
-  position:fixed;inset:0;z-index:20;pointer-events:none;
-  mix-blend-mode:multiply;opacity:.42;
-  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='170' height='170'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='170' height='170' filter='url(%23g)' opacity='0.16'/></svg>");
-}
+/* ---------- the falling snow ---------- */
+#snow{position:fixed;inset:0;width:100%;height:100%;z-index:60;pointer-events:none;display:block}
 
-.wrap{position:relative;max-width:430px;margin:0 auto;padding:0 8px}
+/* ---------- layout ---------- */
+.scene{position:relative;max-width:520px;margin:0 auto;padding:0 0 4px}
 
-/* every loose sticker */
-.d{position:absolute;pointer-events:none;user-select:none}
-.d img{display:block;width:100%;height:auto}
-.spark{position:absolute;pointer-events:none;color:var(--blue);opacity:.42}
-.spark svg{display:block;width:100%;height:auto}
-
-/* ---------- header ---------- */
-header{position:relative;text-align:center;padding:30px 0 0}
-.title{
-  position:relative;margin:0;line-height:.94;
-  font-weight:700;
-  font-size:clamp(33px,11vw,46px);
+header{position:relative;text-align:center;padding:22px 14px 2px}
+h1{
+  margin:0;font-weight:700;line-height:.96;
+  font-size:clamp(30px,9.4vw,40px);
   letter-spacing:.5px;
+  color:#fdf1d2;
+  text-shadow:0 0 18px rgba(255,214,140,.38), 0 2px 0 rgba(9,14,32,.35);
 }
-.title .row{display:block}
-.title .l{display:inline-block;transform:translateY(var(--dy,0)) rotate(var(--r,0))}
-.sub{
-  position:relative;margin:10px 0 0;font-weight:700;
-  font-size:clamp(13px,3.9vw,15px);
-  letter-spacing:3.2px;color:#8a6d4c;
+h1 .row{display:block}
+h1 .l{display:inline-block;transform:translateY(var(--dy,0)) rotate(var(--r,0))}
+h1 .l:nth-child(odd){color:#ffe9b8}
+.date{
+  margin:9px 0 0;font-weight:700;font-size:clamp(12px,3.6vw,14px);
+  letter-spacing:4px;color:#bcd2f2;opacity:.85;
 }
-.sub .dash{margin:0 4px;color:var(--red)}
-.squiggle{display:block;margin:5px auto 0;width:132px;height:9px;color:var(--red);opacity:.7}
+.date .dash{margin:0 5px;color:#ff9a86}
+.squiggle{display:block;margin:7px auto 0;width:128px;height:9px;color:#ffb0a0;opacity:.55}
 .squiggle svg{display:block;width:100%;height:100%}
 
-.hdr-flake{left:16px;top:26px;width:20px;color:var(--blue)}
-.hdr-star{right:18px;top:24px;width:19px;color:var(--yellow)}
-.hdr-dot-a{left:44px;top:64px;width:8px;color:var(--pink)}
-.hdr-dot-b{right:52px;top:62px;width:7px;color:var(--green)}
-
-/* ---------- my stamp picker ---------- */
+/* ---------- choose your stamp ---------- */
 .me{
-  position:relative;
-  display:flex;align-items:center;justify-content:center;gap:30px;
-  margin:12px 0 0;
+  position:relative;display:flex;align-items:center;justify-content:center;gap:28px;
+  margin:14px 0 6px;
 }
 .me-btn{
-  position:relative;width:62px;height:62px;padding:7px;margin:0;border:0;
-  background:transparent;cursor:pointer;
-  transition:transform .2s cubic-bezier(.2,1.5,.5,1), opacity .18s ease;
-  opacity:.6;
+  position:relative;width:54px;height:54px;padding:5px;margin:0;border:0;background:transparent;
+  cursor:pointer;opacity:.5;
+  transition:transform .22s cubic-bezier(.2,1.5,.5,1), opacity .18s ease;
 }
-.me-btn img{display:block;width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply;pointer-events:none}
+.me-btn img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none;
+  filter:drop-shadow(0 2px 4px rgba(6,10,26,.5))}
 .me-btn::before{
-  content:"";position:absolute;inset:3px;border-radius:50%;
-  border:2.6px dashed currentColor;opacity:0;transform:rotate(-4deg);
-  filter:url(#crayon);
+  content:"";position:absolute;inset:1px;border-radius:50%;
+  border:2.4px dashed currentColor;opacity:0;transform:rotate(-4deg);
 }
 .me-btn.sel{opacity:1;transform:scale(1.08) rotate(-2deg)}
 .me-btn.sel::before{opacity:.9}
-.me-btn[data-role=red]::before{color:var(--red)}
-.me-btn[data-role=green]::before{color:var(--green)}
-.me-btn:active{transform:scale(.95)}
-.me.unset .me-btn{opacity:.92}
-.me.hint .me-btn{animation:meHint .42s ease-in-out 2}
+.me-btn[data-role=red]::before{color:#ff8478}
+.me-btn[data-role=green]::before{color:#7fe0a4}
+.me-btn:active{transform:scale(.94)}
+.me.unset .me-btn{opacity:.85}
+.me.hint .me-btn{animation:meHint .44s ease-in-out 2}
 @keyframes meHint{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
 
-/* ---------- the little house on top ---------- */
-.house{position:relative;margin-top:2px;text-align:center;z-index:4;pointer-events:none}
-.house img{
-  display:block;width:186px;height:auto;margin:0 auto -2px;
-}
-.house .h-side{position:absolute;bottom:30px;width:44px;opacity:.95}
-.house .h-side.l{left:4px;transform:rotate(-7deg)}
-.house .h-side.r{right:4px;transform:rotate(6deg)}
-.house .h-spark{left:calc(50% - 118px);top:26px;width:15px;color:var(--yellow)}
-.house .h-flake{right:calc(50% - 122px);top:44px;width:17px;color:var(--blue)}
-
 /* ---------- the board ---------- */
-.board{position:relative;z-index:5;padding:17px 13px 19px;background:var(--card);border-radius:14px}
-.board::before{
-  content:"";position:absolute;inset:-6px;border-radius:17px;
-  border:4.4px solid var(--red);
-  filter:url(#crayon);
-  opacity:.96;pointer-events:none;
+.board-wrap{position:relative;margin:-6px auto 0;width:100%;padding:0 6px}
+.board{
+  position:relative;width:100%;
+  border-radius:18px;
+  /* the night sky in the painting melts into the page's own sky */
+  -webkit-mask-image:linear-gradient(to bottom,rgba(0,0,0,0) 0%,#000 4.5%,#000 88%,rgba(0,0,0,0) 100%);
+          mask-image:linear-gradient(to bottom,rgba(0,0,0,0) 0%,#000 4.5%,#000 88%,rgba(0,0,0,0) 100%);
 }
-.board::after{
-  content:"";position:absolute;inset:-1px;border-radius:14px;
-  border:1.7px solid #e2705f;
-  filter:url(#crayon2);
-  opacity:.55;pointer-events:none;
+.board .art{display:block;width:100%;height:auto;border-radius:18px}
+
+/* the bulbs painted on the roof twinkle: two glow layers taken from the
+   picture itself, so every light shines exactly where it was painted */
+.glowbox{
+  position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:18px;
+  mix-blend-mode:screen;
 }
-
-/* board edge stickers */
-.bd-wreath{left:-10px;bottom:34%;width:46px;transform:rotate(-7deg);z-index:6}
-.bd-cane{right:-5px;top:12%;width:24px;transform:rotate(9deg);z-index:6}
-.bd-bell{left:-8px;top:8%;width:32px;transform:rotate(-9deg);z-index:6}
-.bd-jam{right:-6px;bottom:11%;width:40px;transform:rotate(6deg);z-index:6}
-
-/* ---------- the 24 days ---------- */
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:11px 9px}
-
-.day{position:relative;aspect-ratio:3 / 4}
-.day .ring{
+.glowbox .g{
   position:absolute;inset:0;
-  border:2.5px solid var(--c);
-  border-radius:26% 22% 27% 23%/23% 27% 22% 26%;
-  transform:rotate(var(--rot));
-  opacity:.8;
-  filter:url(#crayon);
-  pointer-events:none;
+  background-position:center;background-size:100% 100%;background-repeat:no-repeat;
+  opacity:.4;
 }
-.day .ring2{
-  position:absolute;inset:2px;
-  border:1px solid var(--c);
-  border-radius:24% 27% 21% 26%/27% 22% 26% 23%;
-  transform:rotate(calc(var(--rot) * -1));
-  opacity:.32;
-  filter:url(#crayon2);
-  pointer-events:none;
+.glowbox .broad{background-image:url(glow-broad.webp);animation:glowBreathe 7.2s ease-in-out infinite}
+.glowbox .c1{background-image:url(glow-core-1.webp);animation:glowTwinkle 2.7s ease-in-out infinite}
+.glowbox .c2{background-image:url(glow-core-2.webp);animation:glowTwinkle 3.3s ease-in-out infinite;animation-delay:-1.1s}
+.glowbox .c3{background-image:url(glow-core-3.webp);animation:glowTwinkle 2.4s ease-in-out infinite;animation-delay:-1.9s}
+@keyframes glowBreathe{
+  0%,100%{opacity:.32}
+  50%{opacity:.72}
 }
-.day .num{
-  position:absolute;left:8%;top:5%;
-  font-size:clamp(13px,3.7vw,16px);font-weight:700;line-height:1;
-  color:var(--c);opacity:.9;
-  z-index:4;
-  transform:rotate(var(--tro));
+@keyframes glowTwinkle{
+  0%,100%{opacity:.18}
+  38%{opacity:.95}
+  62%{opacity:.42}
 }
 
-.stamp{
-  position:absolute;inset:2%;z-index:2;pointer-events:none;
-  opacity:0;
-  transform:rotate(var(--stamprot)) scale(.9);
-  transition:opacity .15s ease-out, transform .2s ease-out;
-}
-.stamp .paper-card{
-  position:absolute;inset:0;border-radius:5px;
-  background:var(--stampish);
-  box-shadow:0 1px 1.5px rgba(109,87,64,.22);
-}
-.stamp .paper-card::after{
-  content:"";position:absolute;inset:3px;border-radius:3px;
-  border:1.6px dotted var(--sc);opacity:.6;
-}
-.stamp img{
-  position:absolute;inset:8% 8% 10%;width:84%;height:82%;
-  object-fit:contain;
-  filter:none;
-}
-.day.both .stamp{
-  opacity:1;transform:rotate(var(--stamprot)) scale(1);
-  animation:stampDrop .46s cubic-bezier(.22,1.32,.42,1) both;
-}
-.day.both .ring,.day.both .ring2{opacity:0}
-.day.both .slot img{opacity:0;transform:translate(-50%,-50%) scale(.8) rotate(var(--srot))}
-.day.both .num{
-  left:0;top:0;z-index:7;
-  display:flex;align-items:center;justify-content:center;
-  min-width:1.66em;height:1.66em;padding:0 .3em;
-  font-size:clamp(11.5px,3.2vw,13.5px);
+/* ---------- one day ---------- */
+.cell{
+  position:absolute;transform:translate(-50%,-50%);
+  padding:0;margin:0;border:0;background:none;
+  aspect-ratio:1/1;
   border-radius:50%;
-  color:var(--sc);opacity:1;
-  background:var(--stampish);
-  box-shadow:0 0 0 1.6px var(--sc);
-  transform:rotate(var(--stamprot)) translate(-32%,-32%);
+  cursor:pointer;
+  z-index:3;
+  -webkit-tap-highlight-color:transparent;
 }
-@keyframes stampDrop{
-  0%{opacity:0;transform:rotate(calc(var(--stamprot) * 2.4)) scale(.72)}
-  55%{opacity:1;transform:rotate(calc(var(--stamprot) * .8)) scale(1.06)}
-  100%{opacity:1;transform:rotate(var(--stamprot)) scale(1)}
+.cell:active .vis{transform:scale(.96)}
+.cell .vis{
+  position:absolute;inset:0;margin:auto;width:78%;height:78%;
+  transition:transform .12s ease;
 }
-@media (prefers-reduced-motion:reduce){
-  .day.both .stamp{animation:none}
-}
-
-/* the two halves of a day: my stamp or their stamp */
-.slot{
-  position:absolute;top:0;bottom:0;width:50%;
-  border:0;padding:0;margin:0;background:none;
-  cursor:pointer;z-index:1;
-}
-.slot img{
-  position:absolute;
-  top:50%;
-  width:172%;
-  height:auto;
-  aspect-ratio:1 / 1;
-  object-fit:contain;
-  display:block;
-  opacity:0;transform:translate(-50%,-50%) scale(.5) rotate(0deg);
-  mix-blend-mode:multiply;
+.cell .ghost{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-size:calc(var(--size, 56px) * .42);font-weight:700;line-height:1;
+  color:rgba(74,48,26,.42);
   pointer-events:none;
-  transition:opacity .12s ease-out, transform .18s cubic-bezier(.2,1.5,.5,1);
+  transition:opacity .18s ease;
 }
-.slot.on img{opacity:.94;transform:translate(-50%,-50%) scale(1) rotate(var(--srot))}
-.slot.thump img{animation:thump .3s ease-out}
+.cell .mark{
+  position:absolute;width:76%;height:76%;object-fit:contain;
+  opacity:0;pointer-events:none;
+  mix-blend-mode:multiply;
+  transition:opacity .13s ease-out, transform .2s cubic-bezier(.2,1.5,.5,1);
+  transform:scale(.55) rotate(0deg);
+}
+.cell .mark.red{left:-1%;top:6%}
+.cell .mark.green{right:-1%;top:6%}
+.cell.on-red .mark.red,
+.cell.on-green .mark.green{opacity:.95;transform:scale(1) rotate(var(--rot,0deg))}
+.cell.on-red .ghost,
+.cell.on-green .ghost{opacity:0}
+.cell.thump .mark.red,
+.cell.thump .mark.green{animation:thump .3s ease-out}
 @keyframes thump{
-  0%{transform:translate(-50%,-50%) scale(1.35) rotate(var(--srot))}
-  60%{transform:translate(-50%,-50%) scale(.94) rotate(var(--srot))}
-  100%{transform:translate(-50%,-50%) scale(1) rotate(var(--srot))}
-}
-.s1{left:0;z-index:2}
-.s1 img{left:100%}
-.s2{right:0;z-index:3}
-.s2 img{left:0}
-
-/* ---------- the snowy yard ---------- */
-.ground{position:relative;height:300px;margin:-14px -8px 0;z-index:2;pointer-events:none}
-.ground .snow{
-  position:absolute;left:0;top:26px;width:100%;height:calc(100% - 26px);
+  0%{transform:scale(1.3) rotate(var(--rot,0deg))}
+  60%{transform:scale(.93) rotate(var(--rot,0deg))}
+  100%{transform:scale(1) rotate(var(--rot,0deg))}
 }
 
-.g-tree{left:0;bottom:92px;width:82px;z-index:3}
-.g-snowman{right:7%;bottom:104px;width:88px;z-index:3}
-.g-gift{left:31%;bottom:96px;width:66px;z-index:4}
-.g-ginger{left:21%;bottom:86px;width:44px;z-index:5;transform:rotate(-5deg)}
-.g-cane{right:31%;bottom:92px;width:28px;z-index:4;transform:rotate(7deg)}
-.g-jam-l{left:2px;bottom:26px;width:58px;z-index:6;transform:rotate(5deg)}
-.g-jam-r{right:2px;bottom:24px;width:58px;z-index:6;transform:rotate(-7deg)}
-.g-wreath{left:41%;bottom:34px;width:58px;z-index:6;transform:rotate(4deg)}
-.g-bell{right:4%;bottom:30px;width:40px;z-index:6;transform:rotate(-6deg)}
+/* both of us stamped: the day becomes a little postage stamp */
+.cell .gold{
+  position:absolute;inset:-22%;border-radius:50%;pointer-events:none;opacity:0;
+  background:radial-gradient(circle, rgba(255,214,130,0) 52%, rgba(255,196,86,.5) 66%, rgba(255,226,150,.92) 76%, rgba(255,182,56,.5) 86%, rgba(255,170,40,0) 96%);
+  transition:opacity .5s ease;
+}
+.cell .paper{
+  position:absolute;inset:-7%;opacity:0;pointer-events:none;
+  background:#fff8e6;
+  border-radius:3px;
+  mix-blend-mode:multiply;
+  box-shadow:0 1px 1px rgba(6,10,26,.18);
+  transform:rotate(var(--tilt,0deg)) scale(.8);
+  transition:opacity .16s ease-out, transform .3s cubic-bezier(.2,1.4,.5,1);
+}
+.cell .paper::after{
+  content:"";position:absolute;inset:3px;border-radius:2px;
+  border:1.4px dotted var(--dot,#d9433c);opacity:.55;
+}
+.cell .numtab{
+  position:absolute;left:-16%;top:-14%;z-index:2;
+  display:flex;align-items:center;justify-content:center;
+  min-width:1.9em;height:1.9em;padding:0 .28em;
+  font-size:calc(var(--size, 56px) * .30);font-weight:700;line-height:1;
+  color:var(--dot,#d9433c);
+  background:#fdf6e6;border-radius:50%;
+  box-shadow:0 0 0 1.4px var(--dot,#d9433c), 0 1px 2px rgba(6,10,26,.35);
+  opacity:0;transform:scale(.7) rotate(var(--tilt,0deg));
+  transition:opacity .16s ease-out, transform .28s cubic-bezier(.2,1.5,.5,1);
+}
+.cell.both .numtab{opacity:1;transform:scale(1) rotate(var(--tilt,0deg))}
+.cell .doodle{
+  position:absolute;inset:6%;opacity:0;pointer-events:none;
+  background-position:center;background-repeat:no-repeat;background-size:contain;
+  transform:rotate(var(--tilt,0deg)) scale(.8);
+  transition:opacity .16s ease-out, transform .3s cubic-bezier(.2,1.4,.5,1);
+}
+.cell.both .paper,
+.cell.both .doodle{opacity:1;transform:rotate(var(--tilt,0deg)) scale(1)}
+.cell.both .paper{box-shadow:0 0 0 1.1px rgba(190,140,44,.75), 0 0 9px rgba(255,196,88,.55), 0 1px 1px rgba(6,10,26,.18)}
+.cell.both .gold{opacity:1;animation:goldPulse 3.6s ease-in-out infinite}
+.cell.both .mark,
+.cell.both .ghost{opacity:0 !important}
+.cell.both .mark{transform:scale(.8) rotate(var(--rot,0deg))}
+@keyframes goldPulse{
+  0%,100%{opacity:.72;transform:scale(.98)}
+  50%{opacity:1;transform:scale(1.05)}
+}
 
+footer{
+  text-align:center;padding:4px 18px 10px;
+  font-size:clamp(11.5px,3.3vw,13px);color:#b9c9e8;opacity:.62;letter-spacing:.2px;
+}
+
+@media (prefers-reduced-motion:reduce){
+  .light{animation:none;opacity:.5}
+  .cell.both .gold{animation:none;opacity:.7}
+  .cell thump{animation:none}
+}
 @media (max-width:340px){
-  .grid{gap:9px 7px}
-  .board{padding:14px 10px 16px}
-  header{padding-top:24px}
-  .me{gap:22px}
-  .me-btn{width:54px;height:54px}
-  .house img{width:172px}
+  .board-wrap{padding:0 4px}
+  .me{gap:20px}
+  .me-btn{width:48px;height:48px}
 }
 </style>
 </head>
 <body>
-<div class="paper" aria-hidden="true"></div>
-<div class="grain" aria-hidden="true"></div>
+<canvas id="snow" aria-hidden="true"></canvas>
 
-<svg class="svgdefs" aria-hidden="true" focusable="false">
-  <defs>
-    <!-- a crayon does not draw a straight edge: everything with a line
-         gets this small warp, so no outline looks printed -->
-    <filter id="crayon" x="-12%" y="-12%" width="124%" height="124%">
-      <feTurbulence type="fractalNoise" baseFrequency="0.022 0.031" numOctaves="3" seed="17" result="n"/>
-      <feDisplacementMap in="SourceGraphic" in2="n" scale="4.2" xChannelSelector="R" yChannelSelector="G"/>
-    </filter>
-    <filter id="crayon2" x="-18%" y="-18%" width="136%" height="136%">
-      <feTurbulence type="fractalNoise" baseFrequency="0.05 0.062" numOctaves="2" seed="5" result="n"/>
-      <feDisplacementMap in="SourceGraphic" in2="n" scale="3.2" xChannelSelector="R" yChannelSelector="G"/>
-    </filter>
-    <symbol id="flake" viewBox="0 0 24 24">
-      <g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
-        <path d="M12 2.2v19.6M3.5 7.1l17 9.8M20.5 7.1l-17 9.8"/>
-        <path d="M12 5.6 9.5 3.3M12 5.6l2.5-2.3M12 18.4l-2.5 2.3M12 18.4l2.5 2.3"/>
-      </g>
-    </symbol>
-    <symbol id="star" viewBox="0 0 24 24">
-      <path d="M12 2.6 14.6 9l6.9.5-5.3 4.5 1.7 6.7-5.9-3.7-5.9 3.7 1.7-6.7L3 9.5 9.9 9z"
-            fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
-    </symbol>
-  </defs>
-</svg>
-
-<div class="wrap">
-
+<div class="scene">
   <header>
-    <span class="spark hdr-flake"><svg><use href="#flake"/></svg></span>
-    <span class="spark hdr-star"><svg><use href="#star"/></svg></span>
-    <span class="spark hdr-dot-a"><svg><use href="#flake"/></svg></span>
-    <span class="spark hdr-dot-b"><svg><use href="#star"/></svg></span>
-
-    <h1 class="title" aria-label="Advent Calendar">
+    <h1 aria-label="어드벤트 캘린더">
       <span class="row" id="t1" aria-hidden="true"></span>
       <span class="row" id="t2" aria-hidden="true"></span>
     </h1>
-    <p class="sub">12.01<span class="dash">–</span>12.24</p>
+    <p class="date">12.01<span class="dash">–</span>12.24</p>
     <span class="squiggle" aria-hidden="true">
       <svg viewBox="0 0 132 9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
         <path d="M2 6.2c9-3.1 17 1.6 26-.6s16.5 2.7 26 .4 17 2.4 26 .2 16.4 2 24-.4 15 .5 26-.6"/>
@@ -333,41 +251,19 @@ header{position:relative;text-align:center;padding:30px 0 0}
     </div>
   </header>
 
-  <div class="house" aria-hidden="true">
-    <span class="spark h-spark"><svg><use href="#star"/></svg></span>
-    <span class="spark h-flake"><svg><use href="#flake"/></svg></span>
-    <img class="h-side l" src="deco-tree.webp" alt="">
-    <img class="h-side r" src="deco-snowman.webp" alt="">
-    <img src="deco-house.webp" alt="">
+  <div class="board-wrap">
+    <div class="board" id="board">
+      <img class="art" id="art" src="board.webp" alt="눈 내리는 밤, 지붕에 조명을 두른 진저브레드 집 도장판" draggable="false">
+      <div class="glowbox" aria-hidden="true">
+        <span class="g broad"></span>
+        <span class="g c1"></span>
+        <span class="g c2"></span>
+        <span class="g c3"></span>
+      </div>
+    </div>
   </div>
 
-  <div class="board">
-    <span class="d bd-bell" aria-hidden="true"><img src="deco-bell.webp" alt=""></span>
-    <span class="d bd-cane" aria-hidden="true"><img src="deco-cane.webp" alt=""></span>
-    <span class="d bd-wreath" aria-hidden="true"><img src="deco-wreath.webp" alt=""></span>
-    <span class="d bd-jam" aria-hidden="true"><img src="deco-jam.webp" alt=""></span>
-
-    <div class="grid" id="grid"></div>
-  </div>
-
-  <div class="ground" aria-hidden="true">
-    <svg class="snow" viewBox="0 0 400 218" preserveAspectRatio="none">
-      <path d="M0 30c22-7 40 3 62-1s38-9 62-2 42 9 66 3 44-8 66-1 38 8 60 2 30-7 44-3 28 4 50 2 34-2 44 1v192H0z" fill="#fffdf6"/>
-      <path d="M0 30c22-7 40 3 62-1s38-9 62-2 42 9 66 3 44-8 66-1 38 8 60 2 30-7 44-3 28 4 50 2 34-2 44 1"
-            fill="none" stroke="#bcd6e2" stroke-width="2.4" stroke-linecap="round"
-            vector-effect="non-scaling-stroke" opacity=".8"/>
-    </svg>
-    <span class="d g-tree"><img src="deco-tree.webp" alt=""></span>
-    <span class="d g-snowman"><img src="deco-snowman.webp" alt=""></span>
-    <span class="d g-gift"><img src="deco-gift.webp" alt=""></span>
-    <span class="d g-ginger"><img src="deco-gingerbread.webp" alt=""></span>
-    <span class="d g-cane"><img src="deco-cane.webp" alt=""></span>
-    <span class="d g-wreath"><img src="deco-wreath.webp" alt=""></span>
-    <span class="d g-bell"><img src="deco-bell.webp" alt=""></span>
-    <span class="d g-jam-l"><img src="deco-jam.webp" alt=""></span>
-    <span class="d g-jam-r"><img src="deco-jam.webp" alt=""></span>
-  </div>
-
+  <footer>둘 다 찍은 날엔 우표 도장이 붙어요</footer>
 </div>
 
 <script>
@@ -375,123 +271,130 @@ header{position:relative;text-align:center;padding:30px 0 0}
   "use strict";
 
   /* ------------------------------------------------------------------
+     the board: each day is one hand-drawn circle in the picture.
+     SLOTS are percentages of the board image (centre x, centre y,
+     diameter), measured from the artwork itself.
+     ------------------------------------------------------------------ */
+  const BOARD = {
+    slots: [
+      [25.36, 48.33, 10.75],
+      [38.17, 42.90, 10.97],
+      [51.05, 45.34, 10.35],
+      [63.95, 44.97, 10.86],
+      [76.15, 48.67, 10.54],
+      [21.85, 57.23, 10.69],
+      [35.78, 53.76, 10.88],
+      [48.61, 54.24, 11.27],
+      [65.03, 54.40, 11.16],
+      [78.95, 57.52, 11.32],
+      [25.94, 65.44, 11.02],
+      [40.79, 62.99, 11.35],
+      [55.59, 62.48, 11.32],
+      [68.27, 64.32, 10.50],
+      [80.25, 68.19, 11.12],
+      [23.66, 73.85, 11.59],
+      [36.13, 74.15, 10.66],
+      [48.81, 70.62, 11.69],
+      [61.59, 73.22, 11.21],
+      [74.03, 76.39, 11.30],
+      [28.23, 82.86, 11.62],
+      [41.41, 83.24, 11.78],
+      [53.65, 80.95, 10.73],
+      [68.42, 84.41, 11.83]
+    ],
+  };
+
+  const DAYS = BOARD.slots.length;
+  /* the picture already has the day numbers written on it, so the page's own
+     faint numeral is only a fallback */
+  const SHOW_GHOST = false;
+
+  /* ------------------------------------------------------------------
      shared store: ntfy (public pub/sub, no account)
-     every publish carries the whole board with a timestamp per slot,
-     so two phones merge simply by keeping the newer timestamp.
+     Every publish carries the whole board with a timestamp per day, so
+     two phones merge simply by keeping the newer timestamp.
      ------------------------------------------------------------------ */
   const NTFY  = "https://ntfy.sh";
   const TOPIC = "advstamp-7f3c9a51d2e84b60";
-  const LS_KEY = "advent-stamp-v2";
-  const DAYS = 24;
+  const LS_KEY = "advent-stamp-v3";
   const ME_KEY = "advent-stamp-me";
-  /* the board is also kept on the site itself, so it survives long after
-     ntfy has dropped the old messages (see "permanent server store") */
   const API_PATHS = ["/api/stamps", "/.netlify/functions/stamps"];
   let apiPath = API_PATHS[0];
   let me = null;                 /* "red" | "green" | null */
 
   let S = { p1:{}, p2:{} };      /* day -> {o:0|1, t:ms} */
-  let lastSeen = 0;              /* newest ntfy message time we merged */
-  let publishing = false;
-  let publishAgain = false;
-  let lastPublished = "";        /* the board as ntfy last received it */
+  let lastSeen = 0;
+  let publishing = false, publishAgain = false, lastPublished = "";
 
   /* ---------- title ---------- */
-  const red = "#d9433c", green = "#2f7d4e";
   function buildTitle(el, word, offset){
     el.innerHTML = "";
     [...word].forEach((ch,i)=>{
       const s = document.createElement("span");
       s.className = "l";
       s.textContent = ch;
-      s.style.color = ((i + offset) % 2 === 0) ? red : green;
-      s.style.setProperty("--dy", ((i*7 + offset*3) % 5 - 2) * 0.6 + "px");
-      s.style.setProperty("--r", ((i*11 + offset) % 7 - 3) * 1.1 + "deg");
+      s.style.setProperty("--dy", ((i*7 + offset*3) % 5 - 2) * 0.7 + "px");
+      s.style.setProperty("--r", ((i*11 + offset) % 7 - 3) * 1.2 + "deg");
       el.appendChild(s);
     });
   }
-  buildTitle(document.getElementById("t1"), "ADVENT", 0);
-  buildTitle(document.getElementById("t2"), "CALENDAR", 1);
+  buildTitle(document.getElementById("t1"), "어드벤트", 0);
+  buildTitle(document.getElementById("t2"), "캘린더", 1);
 
-  /* ---------- grid ---------- */
-  const COLORS = ["#d9433c","#2f7d4e","#3f6fb0","#e3a52c","#e27a90"];
-  const DAY_COLOR = [1,2,3, 4,5,1, 3,2,4, 5,3,2, 4,1,5, 2,4,1, 3,5,2, 4,3,1];
-  /* which of the twelve crayon doodles a finished day shows. The list is
-     fixed, so both phones look at the same day and see the same stamp;
-     every stamp comes up twice across the month, and no two neighbours
-     (across or down) share one. */
-  const STAMP_FOR_DAY = [
-    1, 4, 12, 5, 10, 3, 9, 6, 11, 2, 7, 8,
-    12, 3, 9, 6, 11, 7, 4, 2, 10, 8, 1, 5
-  ];
-  const STAMP_COUNT = 12;
-  const grid = document.getElementById("grid");
-  const slots = {};
+  /* ---------- the board image ---------- */
+  const board = document.getElementById("board");
+  const art = document.getElementById("art");
   const cells = {};
 
-  for (let day = 1; day <= DAYS; day++){
-    const c = COLORS[DAY_COLOR[day-1]-1];
-    const sc = COLORS[(day * 3) % COLORS.length];
-    const cell = document.createElement("div");
-    cell.className = "day";
-    cell.style.setProperty("--c", c);
-    cell.style.setProperty("--sc", sc);
-    cell.style.setProperty("--rot", (((day*37) % 7) - 3) * 0.5 + "deg");
-    cell.style.setProperty("--tro", (((day*23) % 5) - 2) * 0.9 + "deg");
-    cell.style.setProperty("--stamprot", (((day*29) % 7) - 3) * 0.85 + "deg");
+  function boardWidth(){ return board.clientWidth; }
 
-    const ring = document.createElement("div");
-    ring.className = "ring";
-    const ring2 = document.createElement("div");
-    ring2.className = "ring2";
-    const num = document.createElement("div");
-    num.className = "num";
-    num.textContent = String(day);
-
-    /* the little doodle stamp that fills the cell once both of us pressed */
-    const stamp = document.createElement("div");
-    stamp.className = "stamp";
-    const card = document.createElement("div");
-    card.className = "paper-card";
-    const stampImg = document.createElement("img");
-    const n = ((STAMP_FOR_DAY[day-1] - 1) % STAMP_COUNT) + 1;
-    stampImg.src = "stamp-" + (n < 10 ? "0" + n : n) + ".webp";
-    stampImg.alt = "";
-    stampImg.draggable = false;
-    stampImg.decoding = "async";
-    stamp.appendChild(card);
-    stamp.appendChild(stampImg);
-
-    cell.appendChild(ring);
-    cell.appendChild(ring2);
-    cell.appendChild(stamp);
-    cell.appendChild(num);
-
-    ["p1","p2"].forEach((p)=>{
-      const b = document.createElement("button");
-      b.type = "button";
-      b.className = "slot " + (p === "p1" ? "s1" : "s2");
-      b.setAttribute("aria-label", "day " + day + " 내 도장");
-      b.style.setProperty("--srot", (((day*53 + (p==="p1"?0:31)) % 11) - 5) * 1.2 + "deg");
-      const img = document.createElement("img");
-      img.src = p === "p1" ? "stamp-red.webp" : "stamp-green.webp";
-      img.alt = "";
-      img.draggable = false;
-      b.appendChild(img);
-      b.addEventListener("click", (ev)=>{ ev.preventDefault(); tapDay(day); });
-      cell.appendChild(b);
-      slots[p + ":" + day] = b;
+  function buildCells(){
+    const w = boardWidth();
+    BOARD.slots.forEach((slot, idx)=>{
+      const day = idx + 1;
+      const c = document.createElement("button");
+      c.type = "button";
+      c.className = "cell";
+      c.style.left = slot[0] + "%";
+      c.style.top = slot[1] + "%";
+      /* the tap target is a bit wider than the drawn circle */
+      c.style.width = (slot[2] * 1.22) + "%";
+      c.style.setProperty("--size", (w * slot[2] / 100) + "px");
+      c.style.setProperty("--rot", (((day*53) % 11) - 5) * 1.1 + "deg");
+      c.style.setProperty("--tilt", (((day*29) % 7) - 3) * 1.1 + "deg");
+      c.setAttribute("aria-label", day + "일 내 도장");
+      c.innerHTML =
+        '<span class="vis">' +
+          '<span class="gold" aria-hidden="true"></span>' +
+          (SHOW_GHOST ? '<span class="ghost" aria-hidden="true">' + day + '</span>' : '') +
+          '<span class="numtab" aria-hidden="true">' + day + '</span>' +
+          '<span class="paper" aria-hidden="true" style="--dot:' + dotColor(day) + '"></span>' +
+          '<span class="doodle" aria-hidden="true" style="' + doodleStyle(day) + '"></span>' +
+          '<img class="mark red" src="stamp-red.webp" alt="" draggable="false">' +
+          '<img class="mark green" src="stamp-green.webp" alt="" draggable="false">' +
+        '</span>';
+      c.addEventListener("click", (ev)=>{ ev.preventDefault(); tapDay(day); });
+      board.appendChild(c);
+      cells[day] = c;
     });
-
-    cells[day] = cell;
-    grid.appendChild(cell);
+  }
+  function pad2(n){ return (n<10?"0":"") + n; }
+  /* the twenty-four doodles live in one 6x4 sprite (doodles.png) */
+  const SPRITE_COLS = 6, SPRITE_ROWS = 4;
+  function doodleStyle(day){
+    const i = day - 1;
+    const col = i % SPRITE_COLS, row = Math.floor(i / SPRITE_COLS);
+    const x = (col / (SPRITE_COLS - 1) * 100).toFixed(3);
+    const y = (row / (SPRITE_ROWS - 1) * 100).toFixed(3);
+    return "background-image:url(doodles.png);background-size:" + (SPRITE_COLS*100) + "% " + (SPRITE_ROWS*100) +
+           "%;background-position:" + x + "% " + y + "%";
+  }
+  function dotColor(day){
+    const cols = ["#d9433c","#2f7d4e","#3f6fb0","#dfa02a","#e27a90"];
+    return cols[(day*3) % cols.length];
   }
 
-  /* ---------- my stamp ----------
-     one phone, one colour: the chosen stamp is the only one a tap can
-     press or lift, so the other person's marks are never touched.
-     The choice comes from ?me=red / ?me=green or from the two little
-     stamps above the board, and is kept in localStorage.            */
+  /* ---------- my stamp ---------- */
   const meBox = document.getElementById("me");
   const meBtns = [].slice.call(meBox.querySelectorAll(".me-btn"));
 
@@ -503,15 +406,11 @@ header{position:relative;text-align:center;padding:30px 0 0}
     });
     meBox.classList.toggle("unset", !me);
   }
-
   function chooseMe(role){
     if (role !== "red" && role !== "green") return;
     me = role;
     try{ localStorage.setItem(ME_KEY, role); }catch(e){}
     try{
-      /* the link someone was given is only an entry point: once a choice is
-         made here, drop ?me= so the address bar never hands this colour to
-         whoever the page is passed on to next */
       const u = new URL(location.href);
       if (u.searchParams.has("me")){
         u.searchParams.delete("me");
@@ -521,7 +420,6 @@ header{position:relative;text-align:center;padding:30px 0 0}
     }catch(e){}
     paintMe();
   }
-
   meBtns.forEach((b)=>{
     b.addEventListener("click", (ev)=>{ ev.preventDefault(); chooseMe(b.dataset.role); });
   });
@@ -532,13 +430,13 @@ header{position:relative;text-align:center;padding:30px 0 0}
     void meBox.offsetWidth;
     meBox.classList.add("hint");
     clearTimeout(hintTimer);
-    hintTimer = setTimeout(()=>meBox.classList.remove("hint"), 900);
+    hintTimer = setTimeout(()=>meBox.classList.remove("hint"), 950);
   }
 
   function tapDay(day){
     if (!me){ hintMe(); return; }
     const p = me === "red" ? "p1" : "p2";
-    toggle(p, day, slots[p + ":" + day]);
+    toggle(p, day, cells[day]);
   }
 
   (function initMe(){
@@ -549,7 +447,7 @@ header{position:relative;text-align:center;padding:30px 0 0}
     try{ stored = localStorage.getItem(ME_KEY); }catch(e){}
     me = (stored === "red" || stored === "green") ? stored : null;
     paintMe();
-    if (!me) setTimeout(hintMe, 700);   /* one nudge, then it stays still */
+    if (!me) setTimeout(hintMe, 700);
   })();
 
   /* ---------- state ---------- */
@@ -557,25 +455,17 @@ header{position:relative;text-align:center;padding:30px 0 0}
     const e = S[p][day];
     return !!(e && e.o === 1);
   }
-
   function setSlot(p, day, o, t){
     const cur = S[p][day];
     if (cur && cur.t >= t) return false;
     S[p][day] = { o: o ? 1 : 0, t: t };
     return true;
   }
-
   function payload(){
     const out = { v:1, p1:{}, p2:{} };
-    for (const p of ["p1","p2"]) {
-      for (const k in S[p]) out[p][k] = S[p][k].o ? 1 : 0;
-    }
+    for (const p of ["p1","p2"]) for (const k in S[p]) out[p][k] = S[p][k].o ? 1 : 0;
     return JSON.stringify(out);
   }
-
-  /* merged view → include timestamps is not needed remotely, only o;
-     but a publish must keep local timestamps. Messages carry only o,
-     so a remote entry is stamped with the message time. */
   function applyRemote(obj, t){
     let changed = false;
     for (const p of ["p1","p2"]) {
@@ -588,20 +478,20 @@ header{position:relative;text-align:center;padding:30px 0 0}
         const cur = S[p][day];
         if (!cur){ S[p][day] = { o:o, t:t }; changed = true; }
         else if (cur.o !== o && t > cur.t){ cur.o = o; cur.t = t; changed = true; }
-        else if (t > cur.t){ cur.t = t; }        /* same content: just move the clock */
+        else if (t > cur.t){ cur.t = t; }
       }
     }
     return changed;
   }
 
   function render(){
-    for (const p of ["p1","p2"]) {
-      for (let day = 1; day <= DAYS; day++){
-        slots[p+":"+day].classList.toggle("on", isOn(p, day));
-      }
-    }
     for (let day = 1; day <= DAYS; day++){
-      cells[day].classList.toggle("both", isOn("p1", day) && isOn("p2", day));
+      const c = cells[day];
+      if (!c) continue;
+      const r = isOn("p1", day), g = isOn("p2", day);
+      c.classList.toggle("on-red", r);
+      c.classList.toggle("on-green", g);
+      c.classList.toggle("both", r && g);
     }
   }
 
@@ -612,7 +502,7 @@ header{position:relative;text-align:center;padding:30px 0 0}
   function load(){
     try{
       const raw = localStorage.getItem(LS_KEY);
-      if(!raw) return;
+      if (!raw) return;
       const d = JSON.parse(raw);
       for (const p of ["p1","p2"]) {
         if (!d[p]) continue;
@@ -624,13 +514,9 @@ header{position:relative;text-align:center;padding:30px 0 0}
     }catch(e){}
   }
 
-  /* ---------- publish ---------- */
+  /* ---------- publish to ntfy ---------- */
   function publish(){
     const body = payload();
-    /* every phone that reads a message merges it and spreads it on, so two
-       phones answering each other would keep the topic busy with copies of
-       the same board. Sending it again only when it has actually changed
-       stops that echo without losing a real change. */
     if (body === lastPublished) return;
     if (publishing){ publishAgain = true; return; }
     publishing = true;
@@ -647,19 +533,9 @@ header{position:relative;text-align:center;padding:30px 0 0}
     });
   }
 
-  /* ---------- permanent server store ----------
-     ntfy keeps a message only for a day or so, so a brand-new device that
-     comes back weeks later would find nothing there. The whole board is also
-     POSTed to a Netlify Function backed by Netlify Blobs, which keeps it for
-     as long as the site exists. The server saves one entry per day with the
-     moment it last changed and merges a save into what it already has, day
-     by day, exactly the way two phones do — so no side can drop a stamp the
-     other one already pressed. A page with empty localStorage asks for the
-     board on load and draws it.                                            */
-
+  /* ---------- permanent store (Netlify Blobs) ---------- */
   function apiFetch(opts){
     return fetch(apiPath, opts).then((r)=>{
-      /* if the pretty path is not wired up, use the function's own address */
       if (r.status === 404 && apiPath !== API_PATHS[1]){
         apiPath = API_PATHS[1];
         return fetch(apiPath, opts);
@@ -667,16 +543,11 @@ header{position:relative;text-align:center;padding:30px 0 0}
       return r;
     });
   }
-
   function serverPayload(){
     const out = { v:2, p1:{}, p2:{} };
-    for (const p of ["p1","p2"]) {
-      for (const k in S[p]) out[p][k] = { o: S[p][k].o ? 1 : 0, t: S[p][k].t };
-    }
+    for (const p of ["p1","p2"]) for (const k in S[p]) out[p][k] = { o: S[p][k].o ? 1 : 0, t: S[p][k].t };
     return JSON.stringify(out);
   }
-
-  /* takes the server's board, keeping whichever side is newer for each day */
   function mergeServer(obj){
     if (!obj || typeof obj !== "object") return false;
     let changed = false;
@@ -698,18 +569,16 @@ header{position:relative;text-align:center;padding:30px 0 0}
     if (changed){ render(); save(); }
     return changed;
   }
-
   let loadingServer = false;
   function pullServer(){
     if (loadingServer) return Promise.resolve(false);
     loadingServer = true;
     return apiFetch({ cache:"no-store" })
       .then((r)=> r.ok ? r.json() : null)
-      .then((j)=>{ return (j && j.state) ? mergeServer(j.state) : false; })
+      .then((j)=> (j && j.state) ? mergeServer(j.state) : false)
       .catch(()=> false)
       .then((changed)=>{ loadingServer = false; return changed; });
   }
-
   let saving = false, saveAgain = false;
   function pushServer(){
     if (saving){ saveAgain = true; return Promise.resolve(false); }
@@ -729,18 +598,18 @@ header{position:relative;text-align:center;padding:30px 0 0}
       });
   }
 
-  /* ---------- read ---------- */
+  /* ---------- read ntfy ---------- */
   function pull(all){
     const since = all ? "all" : Math.max(0, lastSeen - 2);
     const url = NTFY + "/" + TOPIC + "/json?poll=1&since=" + since;
     return fetch(url, {cache:"no-store"}).then(r=>{
-      if(!r.ok) throw new Error("pull " + r.status);
+      if (!r.ok) throw new Error("pull " + r.status);
       return r.text();
     }).then(txt=>{
       let changed = false;
       txt.split("\n").forEach(line=>{
         line = line.trim();
-        if(!line) return;
+        if (!line) return;
         let m;
         try{ m = JSON.parse(line); }catch(e){ return; }
         if (m.event !== "message" || !m.message) return;
@@ -750,7 +619,7 @@ header{position:relative;text-align:center;padding:30px 0 0}
         if (!obj || obj.v !== 1) return;
         if (applyRemote(obj, (m.time || 0) * 1000)) changed = true;
       });
-      if (changed){ render(); save(); publish(); pushServer(); }   /* spread what we learned */
+      if (changed){ render(); save(); publish(); pushServer(); }
       return changed;
     }).catch(()=> false);
   }
@@ -760,18 +629,15 @@ header{position:relative;text-align:center;padding:30px 0 0}
     const on = !isOn(p, day);
     setSlot(p, day, on, Date.now());
     render(); save(); publish(); pushServer();
-    const img = el.querySelector("img");
-    img.classList.remove("thump");
-    void img.offsetWidth;
-    img.classList.add("thump");
-    setTimeout(()=>img.classList.remove("thump"), 320);
+    if (!el) return;
+    el.classList.remove("thump");
+    void el.offsetWidth;
+    el.classList.add("thump");
+    setTimeout(()=>el.classList.remove("thump"), 320);
   }
 
-  /* ---------- boot ----------
-     localStorage first (it draws at once), then the permanent store, then
-     ntfy for whatever changed in the last few minutes. The board we have is
-     saved back afterwards, so the first visit seeds the server with the
-     stamps that only exist on this phone. */
+  /* ---------- boot ---------- */
+  buildCells();
   load();
   render();
   pullServer().then(()=> pushServer()).then(()=> pull(true)).then(()=>{ publish(); });
@@ -783,6 +649,78 @@ header{position:relative;text-align:center;padding:30px 0 0}
   });
   window.addEventListener("pageshow", ()=>{ pull(false); pullServer(); });
   window.addEventListener("online", ()=>{ pull(false); pullServer(); });
+  window.addEventListener("resize", ()=>{
+    const w = boardWidth();
+    BOARD.slots.forEach((slot, idx)=>{
+      const c = cells[idx+1];
+      if (c) c.style.setProperty("--size", (w * slot[2] / 100) + "px");
+    });
+  });
+
+  /* ---------- snow ---------- */
+  (function snow(){
+    const cv = document.getElementById("snow");
+    const ctx = cv.getContext("2d");
+    let W = 0, H = 0, flakes = [], dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    function size(){
+      W = cv.clientWidth; H = cv.clientHeight;
+      cv.width = Math.floor(W * dpr); cv.height = Math.floor(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    function make(){
+      const n = reduce ? 40 : Math.round(Math.min(120, Math.max(58, W * 0.21)));
+      flakes = [];
+      for (let i = 0; i < n; i++){
+        const big = Math.random() < 0.22;
+        const r = big ? 2.1 + Math.random() * 1.3 : 0.8 + Math.random() * 1.4;
+        flakes.push({
+          x: Math.random() * W,
+          y: Math.random() * H,
+          r: r,
+          vy: (reduce ? 12 : 16) + r * 8 + Math.random() * 16,
+          sway: 8 + Math.random() * 22,
+          ph: Math.random() * Math.PI * 2,
+          sp: 0.25 + Math.random() * 0.5,
+          a: big ? 0.5 + Math.random() * 0.35 : 0.3 + Math.random() * 0.45
+        });
+      }
+    }
+    let last = 0;
+    function frame(t){
+      if (!last) last = t;
+      const dt = Math.min(0.05, (t - last) / 1000);
+      last = t;
+      ctx.clearRect(0, 0, W, H);
+      for (const f of flakes){
+        f.y += f.vy * dt;
+        f.ph += f.sp * dt;
+        if (f.y - f.r > H){ f.y = -f.r * 2; f.x = Math.random() * W; }
+        const x = f.x + Math.sin(f.ph) * f.sway * 0.35;
+        ctx.beginPath();
+        ctx.arc(x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(255,255,255," + f.a + ")";
+        ctx.fill();
+      }
+      requestAnimationFrame(frame);
+    }
+    size(); make(); requestAnimationFrame(frame);
+    let rt = 0;
+    window.addEventListener("resize", ()=>{
+      clearTimeout(rt);
+      rt = setTimeout(()=>{ size(); make(); }, 180);
+    });
+  })();
+
+  /* keep the board's first layout after web fonts land (metrics change height) */
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(()=>{
+    const w = boardWidth();
+    BOARD.slots.forEach((slot, idx)=>{
+      const c = cells[idx+1];
+      if (c) c.style.setProperty("--size", (w * slot[2] / 100) + "px");
+    });
+  });
 })();
 </script>
 </body>
