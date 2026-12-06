@@ -55,7 +55,11 @@ lettering painted on a vintage sign; it never moves.
 ## Snow and the roof lights
 
 A canvas over the page drops a few dozen snowflakes, and `pointer-events: none` keeps every tap
-on the board. The roof lights are glow layers cut from the picture itself, each pulsing on its
+on the board. Each flake is painted once into a small canvas as a radial gradient — white at the
+centre, melting to nothing at the rim — and the loop only draws that sprite at each flake's own
+size and opacity, so no flake shows a drawn edge and no gradient is built per frame. Flakes drift
+on a slow sideways swing and breathe in brightness on their own cycle, the big near ones soft and
+wide, the small far ones close to a point. The roof lights are glow layers cut from the picture itself, each pulsing on its
 own timing over a slow breathing halo — so the bulbs twinkle where they were painted. On top of
 that, one small screen-blended dot sits on every painted bulb (twenty of them, their centres and
 red/green/yellow colour read off the picture); each dot fades from almost nothing to a white-hot
