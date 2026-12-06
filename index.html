@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0b2a57">
+<meta name="theme-color" content="#061d44">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Advent">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -19,6 +19,10 @@
   --cream:#fbf3e2;
   --red:#d9433c;
   --green:#2f7d4e;
+  --stamp-cream:#f4e4c4;
+  /* a square of cream paper with five half-round bites out of each side:
+     the perforated edge of a postage stamp, used as a CSS mask */
+  --stamp-mask:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAxMDAgMTAwJz48bWFzayBpZD0nbScgbWFza1VuaXRzPSd1c2VyU3BhY2VPblVzZScgeD0nMCcgeT0nMCcgd2lkdGg9JzEwMCcgaGVpZ2h0PScxMDAnPjxyZWN0IHdpZHRoPScxMDAnIGhlaWdodD0nMTAwJyBmaWxsPScjZmZmJy8+PGcgZmlsbD0nIzAwMCc+PGNpcmNsZSBjeD0nOC4zMycgY3k9JzAnIHI9JzYuMCcvPjxjaXJjbGUgY3g9JzguMzMnIGN5PScxMDAnIHI9JzYuMCcvPjxjaXJjbGUgY3g9JzAnIGN5PSc4LjMzJyByPSc2LjAnLz48Y2lyY2xlIGN4PScxMDAnIGN5PSc4LjMzJyByPSc2LjAnLz48Y2lyY2xlIGN4PScyNS4wJyBjeT0nMCcgcj0nNi4wJy8+PGNpcmNsZSBjeD0nMjUuMCcgY3k9JzEwMCcgcj0nNi4wJy8+PGNpcmNsZSBjeD0nMCcgY3k9JzI1LjAnIHI9JzYuMCcvPjxjaXJjbGUgY3g9JzEwMCcgY3k9JzI1LjAnIHI9JzYuMCcvPjxjaXJjbGUgY3g9JzQxLjY3JyBjeT0nMCcgcj0nNi4wJy8+PGNpcmNsZSBjeD0nNDEuNjcnIGN5PScxMDAnIHI9JzYuMCcvPjxjaXJjbGUgY3g9JzAnIGN5PSc0MS42Nycgcj0nNi4wJy8+PGNpcmNsZSBjeD0nMTAwJyBjeT0nNDEuNjcnIHI9JzYuMCcvPjxjaXJjbGUgY3g9JzU4LjMzJyBjeT0nMCcgcj0nNi4wJy8+PGNpcmNsZSBjeD0nNTguMzMnIGN5PScxMDAnIHI9JzYuMCcvPjxjaXJjbGUgY3g9JzAnIGN5PSc1OC4zMycgcj0nNi4wJy8+PGNpcmNsZSBjeD0nMTAwJyBjeT0nNTguMzMnIHI9JzYuMCcvPjxjaXJjbGUgY3g9Jzc1LjAnIGN5PScwJyByPSc2LjAnLz48Y2lyY2xlIGN4PSc3NS4wJyBjeT0nMTAwJyByPSc2LjAnLz48Y2lyY2xlIGN4PScwJyBjeT0nNzUuMCcgcj0nNi4wJy8+PGNpcmNsZSBjeD0nMTAwJyBjeT0nNzUuMCcgcj0nNi4wJy8+PGNpcmNsZSBjeD0nOTEuNjcnIGN5PScwJyByPSc2LjAnLz48Y2lyY2xlIGN4PSc5MS42NycgY3k9JzEwMCcgcj0nNi4wJy8+PGNpcmNsZSBjeD0nMCcgY3k9JzkxLjY3JyByPSc2LjAnLz48Y2lyY2xlIGN4PScxMDAnIGN5PSc5MS42Nycgcj0nNi4wJy8+PC9nPjwvbWFzaz48cmVjdCB3aWR0aD0nMTAwJyBoZWlnaHQ9JzEwMCcgZmlsbD0nI2ZmZicgbWFzaz0ndXJsKCNtKScvPjwvc3ZnPg==");
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;overflow-x:hidden}
@@ -28,8 +32,12 @@ body{
   font-family:'Gaegu',-apple-system,'Apple SD Gothic Neo',sans-serif;
   -webkit-user-select:none;user-select:none;
   touch-action:manipulation;
-  background:
-    radial-gradient(140% 60% at 50% -8%, #1c3f78 0%, #0b2a57 36%, #06183a 72%, #040f22 100%);
+  background-color:#061d44;
+  /* the painting's own night sky, cut from the top corner of board.webp and
+     tiled, so the page above and below the board is the same paper */
+  background-image:url(sky-tile.webp);
+  background-size:150px auto;
+  background-repeat:repeat;
   background-attachment:fixed;
   padding:env(safe-area-inset-top) 0 calc(env(safe-area-inset-bottom) + 10px);
 }
@@ -40,17 +48,22 @@ body{
 /* ---------- layout ---------- */
 .scene{position:relative;max-width:520px;margin:0 auto;padding:0 0 4px}
 
-header{position:relative;text-align:center;padding:22px 14px 2px}
+header{position:relative;text-align:center;padding:26px 14px 2px}
 h1{
-  margin:0;font-weight:700;line-height:.96;
-  font-size:clamp(30px,9.4vw,40px);
-  letter-spacing:.5px;
+  margin:0;font-weight:700;line-height:1.02;
+  font-size:clamp(27px,8.2vw,38px);
   color:#fdf1d2;
-  text-shadow:0 0 18px rgba(255,214,140,.38), 0 2px 0 rgba(9,14,32,.35);
+  text-shadow:0 1px 0 rgba(6,14,34,.55), 0 0 14px rgba(255,214,140,.22);
 }
-h1 .row{display:block}
-h1 .l{display:inline-block;transform:translateY(var(--dy,0)) rotate(var(--r,0))}
-h1 .l:nth-child(odd){color:#ffe9b8}
+h1 .row{display:block;white-space:nowrap}
+/* one hand-lettered word per line: every letter set by hand, tilted and
+   shifted its own way, and it stays exactly where it was placed */
+h1 .l{
+  display:inline-block;
+  margin:0 .045em;
+  transform:translateY(var(--dy,0)) rotate(var(--r,0));
+  transform-origin:50% 80%;
+}
 .date{
   margin:9px 0 0;font-weight:700;font-size:clamp(12px,3.6vw,14px);
   letter-spacing:1.6px;color:#bcd2f2;opacity:.85;
@@ -85,20 +98,20 @@ h1 .l:nth-child(odd){color:#ffe9b8}
 @keyframes meHint{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
 
 /* ---------- the board ---------- */
-.board-wrap{position:relative;margin:-6px auto 0;width:100%;padding:0 6px}
+.board-wrap{position:relative;margin:0 auto;width:100%;padding:0}
 .board{
   position:relative;width:100%;
-  border-radius:18px;
-  /* the night sky in the painting melts into the page's own sky */
-  -webkit-mask-image:linear-gradient(to bottom,rgba(0,0,0,0) 0%,#000 4.5%,#000 88%,rgba(0,0,0,0) 100%);
-          mask-image:linear-gradient(to bottom,rgba(0,0,0,0) 0%,#000 4.5%,#000 88%,rgba(0,0,0,0) 100%);
+  /* the painted sky at the top and the snow at the foot melt into the page's
+     own sky, so the picture has no edge at all */
+  -webkit-mask-image:linear-gradient(to bottom,rgba(0,0,0,0) 0%,#000 5%,#000 91%,rgba(0,0,0,0) 100%);
+          mask-image:linear-gradient(to bottom,rgba(0,0,0,0) 0%,#000 5%,#000 91%,rgba(0,0,0,0) 100%);
 }
-.board .art{display:block;width:100%;height:auto;border-radius:18px}
+.board .art{display:block;width:100%;height:auto}
 
 /* the bulbs painted on the roof twinkle: two glow layers taken from the
    picture itself, so every light shines exactly where it was painted */
 .glowbox{
-  position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:18px;
+  position:absolute;inset:0;pointer-events:none;overflow:hidden;
   mix-blend-mode:screen;
 }
 .glowbox .g{
@@ -163,63 +176,38 @@ h1 .l:nth-child(odd){color:#ffe9b8}
   100%{transform:scale(1) rotate(var(--rot,0deg))}
 }
 
-/* both of us stamped: the day becomes a little postage stamp */
-.cell .gold{
-  position:absolute;inset:-22%;border-radius:50%;pointer-events:none;opacity:0;
-  background:radial-gradient(circle, rgba(255,214,130,0) 52%, rgba(255,196,86,.5) 66%, rgba(255,226,150,.92) 76%, rgba(255,182,56,.5) 86%, rgba(255,170,40,0) 96%);
-  transition:opacity .5s ease;
-}
+/* both of us stamped: the day becomes a perforated cream postage stamp,
+   flat on the painting — no shadow, no glow, nothing lifted off the page */
 .cell .paper{
-  position:absolute;inset:-7%;opacity:0;pointer-events:none;
-  background:#fff8e6;
-  border-radius:3px;
-  mix-blend-mode:multiply;
-  box-shadow:0 1px 1px rgba(6,10,26,.18);
+  position:absolute;inset:-9%;opacity:0;pointer-events:none;
+  background:var(--stamp-cream);
+  -webkit-mask-image:var(--stamp-mask);
+  -webkit-mask-size:100% 100%;
+  -webkit-mask-repeat:no-repeat;
+  mask-image:var(--stamp-mask);
+  mask-size:100% 100%;
+  mask-repeat:no-repeat;
   transform:rotate(var(--tilt,0deg)) scale(.8);
   transition:opacity .16s ease-out, transform .3s cubic-bezier(.2,1.4,.5,1);
 }
-.cell .paper::after{
-  content:"";position:absolute;inset:3px;border-radius:2px;
-  border:1.4px dotted var(--dot,#d9433c);opacity:.55;
-}
-.cell .numtab{
-  position:absolute;left:-16%;top:-14%;z-index:2;
-  display:flex;align-items:center;justify-content:center;
-  min-width:1.9em;height:1.9em;padding:0 .28em;
-  font-size:calc(var(--size, 56px) * .30);font-weight:700;line-height:1;
-  color:var(--dot,#d9433c);
-  background:#fdf6e6;border-radius:50%;
-  box-shadow:0 0 0 1.4px var(--dot,#d9433c), 0 1px 2px rgba(6,10,26,.35);
-  opacity:0;transform:scale(.7) rotate(var(--tilt,0deg));
-  transition:opacity .16s ease-out, transform .28s cubic-bezier(.2,1.5,.5,1);
-}
-.cell.both .numtab{opacity:1;transform:scale(1) rotate(var(--tilt,0deg))}
 .cell .doodle{
-  position:absolute;inset:6%;opacity:0;pointer-events:none;
+  position:absolute;inset:9%;opacity:0;pointer-events:none;
   background-position:center;background-repeat:no-repeat;background-size:contain;
   transform:rotate(var(--tilt,0deg)) scale(.8);
   transition:opacity .16s ease-out, transform .3s cubic-bezier(.2,1.4,.5,1);
 }
 .cell.both .paper,
 .cell.both .doodle{opacity:1;transform:rotate(var(--tilt,0deg)) scale(1)}
-.cell.both .paper{box-shadow:0 0 0 1.1px rgba(190,140,44,.75), 0 0 9px rgba(255,196,88,.55), 0 1px 1px rgba(6,10,26,.18)}
-.cell.both .gold{opacity:1;animation:goldPulse 3.6s ease-in-out infinite}
 .cell.both .mark,
 .cell.both .ghost{opacity:0 !important}
 .cell.both .mark{transform:scale(.8) rotate(var(--rot,0deg))}
-@keyframes goldPulse{
-  0%,100%{opacity:.72;transform:scale(.98)}
-  50%{opacity:1;transform:scale(1.05)}
-}
 
 footer{
-  text-align:center;padding:4px 18px 10px;
-  font-size:clamp(11.5px,3.3vw,13px);color:#b9c9e8;opacity:.62;letter-spacing:.2px;
+  display:none;
 }
 
 @media (prefers-reduced-motion:reduce){
   .light{animation:none;opacity:.5}
-  .cell.both .gold{animation:none;opacity:.7}
   .cell thump{animation:none}
 }
 @media (max-width:340px){
@@ -234,7 +222,7 @@ footer{
 
 <div class="scene">
   <header>
-    <h1 aria-label="어드벤트 캘린더">
+    <h1 aria-label="Advent Calendar">
       <span class="row" id="t1" aria-hidden="true"></span>
       <span class="row" id="t2" aria-hidden="true"></span>
     </h1>
@@ -262,8 +250,6 @@ footer{
       </div>
     </div>
   </div>
-
-  <footer>둘 다 찍은 날엔 우표 도장이 붙어요</footer>
 </div>
 
 <script>
@@ -327,19 +313,27 @@ footer{
   let publishing = false, publishAgain = false, lastPublished = "";
 
   /* ---------- title ---------- */
-  function buildTitle(el, word, offset){
+  /* each letter is placed by hand the way it would be lettered on a vintage
+     sign: its own small tilt and its own height, set once and left still */
+  const HAND = {
+    ADVENT:   [[-5.0, 3.0], [2.6, -4.0], [-3.2, 1.5], [4.6, -2.5], [-2.0, 4.0], [5.0, -1.5]],
+    CALENDAR: [[4.0, -2.0], [-3.0, 2.5], [5.0, -3.5], [-4.4, 0.8], [2.2, -3.0], [-5.0, 3.5], [2.6, 1.2], [-1.6, -1.6]]
+  };
+  function buildTitle(el, word){
     el.innerHTML = "";
-    [...word].forEach((ch,i)=>{
+    const hand = HAND[word] || [];
+    [...word].forEach((ch, i)=>{
       const s = document.createElement("span");
       s.className = "l";
       s.textContent = ch;
-      s.style.setProperty("--dy", ((i*7 + offset*3) % 5 - 2) * 0.7 + "px");
-      s.style.setProperty("--r", ((i*11 + offset) % 7 - 3) * 1.2 + "deg");
+      const [r, dy] = hand[i] || [0, 0];
+      s.style.setProperty("--dy", dy + "px");
+      s.style.setProperty("--r", r + "deg");
       el.appendChild(s);
     });
   }
-  buildTitle(document.getElementById("t1"), "어드벤트", 0);
-  buildTitle(document.getElementById("t2"), "캘린더", 1);
+  buildTitle(document.getElementById("t1"), "ADVENT");
+  buildTitle(document.getElementById("t2"), "CALENDAR");
 
   /* ---------- the board image ---------- */
   const board = document.getElementById("board");
@@ -365,10 +359,8 @@ footer{
       c.setAttribute("aria-label", day + "일 내 도장");
       c.innerHTML =
         '<span class="vis">' +
-          '<span class="gold" aria-hidden="true"></span>' +
           (SHOW_GHOST ? '<span class="ghost" aria-hidden="true">' + day + '</span>' : '') +
-          '<span class="numtab" aria-hidden="true">' + day + '</span>' +
-          '<span class="paper" aria-hidden="true" style="--dot:' + dotColor(day) + '"></span>' +
+          '<span class="paper" aria-hidden="true"></span>' +
           '<span class="doodle" aria-hidden="true" style="' + doodleStyle(day) + '"></span>' +
           '<img class="mark red" src="stamp-red.webp" alt="" draggable="false">' +
           '<img class="mark green" src="stamp-green.webp" alt="" draggable="false">' +
@@ -388,10 +380,6 @@ footer{
     const y = (row / (SPRITE_ROWS - 1) * 100).toFixed(3);
     return "background-image:url(doodles.png);background-size:" + (SPRITE_COLS*100) + "% " + (SPRITE_ROWS*100) +
            "%;background-position:" + x + "% " + y + "%";
-  }
-  function dotColor(day){
-    const cols = ["#d9433c","#2f7d4e","#3f6fb0","#dfa02a","#e27a90"];
-    return cols[(day*3) % cols.length];
   }
 
   /* ---------- my stamp ---------- */

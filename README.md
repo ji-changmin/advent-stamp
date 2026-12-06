@@ -12,6 +12,9 @@ December calendar (12.01 – 12.24) from their phones.
 - `glow-broad.webp`, `glow-core-1.webp`, `glow-core-2.webp`, `glow-core-3.webp` — the roof-light
   glow, cut from the board picture itself (the bulb pixels, brightened and blurred), so every
   light shines exactly where it was painted
+- `sky-tile.webp` — a square of the painting's own night sky (the largest stretch of it with no
+  star in it), made seamless and laid behind the whole page, so the picture and the page around
+  it are the same sheet of paper
 - `stamp-red.webp`, `stamp-green.webp` — the two jam-jar crayon stamps, one per player
 - `gaegu-*.woff2` — handwritten web font (SIL Open Font License)
 - `icon-180.png` — home-screen icon
@@ -24,15 +27,23 @@ longer uses it.
 
 One picture, twenty-four day circles. Each circle's centre, size and day number were measured
 from the artwork (`tools/measure_board.py`), and the page puts a button on each one, so a tap
-lands on the right day. The numbers are the ones drawn on the house, and a finished day's paper
-stamp carries its number again on a small tab.
+lands on the right day. The numbers are the ones drawn on the house.
 
 One person's jam stamp is pressed inside the circle — a crayon jar scribble in their colour,
-thumping in. When the same day carries both stamps it becomes a small **paper stamp**: cream
-paper that multiplies into the wall, a dotted frame in the day's colour, and that day's doodle,
-tilted a degree or two. The doodle is fixed by the day number (`doodles.png`, day N → tile N),
-so both phones see the same one, and all twenty-four come up exactly once across the month.
-Tapping the circle again lifts only your own stamp.
+thumping in. When the same day carries both stamps the day becomes a **postage stamp**: a square
+of warm cream paper whose four sides are bitten by six half-round perforations (an SVG mask in
+`index.html`), with that day's doodle on it, tilted a degree or two. It has no number tab, no
+shadow and no glow — it lies flat on the painting. The doodle is fixed by the day number
+(`doodles.png`, day N → tile N), so both phones see the same one, and all twenty-four come up
+exactly once across the month. Tapping the circle again lifts only your own stamp.
+
+## One sheet of paper
+
+The page is the painting, edge to edge. The body wears `sky-tile.webp` — cut from the board
+picture's own sky — and the board's top and foot fade into it with a mask, so there is no border,
+no rounded card and no seam where the picture starts. The title is hand-lettered in English,
+`ADVENT` over `CALENDAR`, each letter its own span with its own fixed tilt and height, like the
+lettering painted on a vintage sign; it never moves.
 
 ## Snow and the roof lights
 
