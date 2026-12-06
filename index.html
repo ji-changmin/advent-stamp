@@ -761,6 +761,62 @@ footer{
       g.beginPath(); g.arc(mid, mid, mid, 0, Math.PI * 2); g.fill();
     })();
 
+    /* One flake in eight is not a round speck but a six-armed crystal, drawn
+       the way a Christmas card draws one: a plump centre, six arms, and three
+       rounded branches at every tip. It is painted once at twice the size it
+       is ever shown and then shrunk, so only its outer edge lands soft. */
+    const CRYSTAL = 256;
+    const crystal = document.createElement("canvas");
+    crystal.width = crystal.height = CRYSTAL;
+    (function paintCrystal(){
+      const work = document.createElement("canvas");
+      work.width = work.height = CRYSTAL * 2;
+      const g = work.getContext("2d");
+      const mid = CRYSTAL;                 /* the work canvas is twice as large */
+      const R = mid * 0.400;               /* an arm's reach, before its round cap */
+      const at = (rad, deg)=>[mid + Math.cos(deg * Math.PI / 180) * rad,
+                              mid + Math.sin(deg * Math.PI / 180) * rad];
+      g.lineCap = "round";
+      g.lineJoin = "round";
+      g.strokeStyle = "#fffdf6";
+      g.fillStyle = "#fffdf6";
+      for (let i = 0; i < 6; i++){
+        const a = -90 + i * 60;
+        /* the arm: a plain trunk out to where the tip opens */
+        let s = at(R * 0.06, a), e = at(R * 0.55, a);
+        g.lineWidth = R * 0.29;
+        g.beginPath(); g.moveTo(s[0], s[1]); g.lineTo(e[0], e[1]); g.stroke();
+        /* the middle branch, the longest of the three */
+        s = at(R * 0.42, a); e = at(R * 0.94, a);
+        g.lineWidth = R * 0.27;
+        g.beginPath(); g.moveTo(s[0], s[1]); g.lineTo(e[0], e[1]); g.stroke();
+        /* the two round side branches, low and short */
+        g.lineWidth = R * 0.26;
+        g.beginPath();
+        for (let side = -1; side <= 1; side += 2){
+          const p0 = at(R * 0.48, a + side * 7), p1 = at(R * 0.71, a + side * 19);
+          g.moveTo(p0[0], p0[1]); g.lineTo(p1[0], p1[1]);
+        }
+        g.stroke();
+      }
+      /* the centre the six arms grow out of */
+      g.beginPath(); g.arc(mid, mid, R * 0.22, 0, Math.PI * 2); g.fill();
+      /* a breath of winter inside the crystal, and only inside it */
+      g.globalCompositeOperation = "source-atop";
+      const ice = g.createRadialGradient(mid, mid, 0, mid, mid, R * 0.55);
+      ice.addColorStop(0.00, "rgba(142,190,234,0.42)");
+      ice.addColorStop(0.40, "rgba(186,220,246,0.17)");
+      ice.addColorStop(1.00, "rgba(230,244,255,0)");
+      g.fillStyle = ice;
+      g.beginPath(); g.arc(mid, mid, R * 0.62, 0, Math.PI * 2); g.fill();
+      g.globalCompositeOperation = "source-over";
+      /* halving it is what softens the edge */
+      const out = crystal.getContext("2d");
+      out.imageSmoothingEnabled = true;
+      out.imageSmoothingQuality = "high";
+      out.drawImage(work, 0, 0, CRYSTAL, CRYSTAL);
+    })();
+
     function size(){
       W = cv.clientWidth; H = cv.clientHeight;
       cv.width = Math.floor(W * dpr); cv.height = Math.floor(H * dpr);
@@ -789,6 +845,23 @@ footer{
           a: (big ? 0.56 + Math.random() * 0.3 : 0.34 + Math.random() * 0.34) + (reduce ? 0.06 : 0)
         });
       }
+      /* about one flake in eight becomes a crystal: picked at random, but
+         always the same share of the sky */
+      const order = [];
+      for (let i = 0; i < n; i++) order.push(i);
+      const howMany = Math.round(n * 0.135);
+      for (let k = 0; k < howMany; k++){
+        const j = k + Math.floor(Math.random() * (n - k));
+        const t = order[k]; order[k] = order[j]; order[j] = t;
+        const f = flakes[order[k]];
+        f.crystal = true;
+        f.r = 4.8 + Math.random() * 2.8;
+        f.vy = (reduce ? 9 : 11) + Math.random() * 9;
+        f.sway = 7 + Math.random() * 17;
+        f.a = 0.45 + Math.random() * 0.35;
+        f.rot = Math.random() * Math.PI * 2;
+        f.vRot = (Math.random() < 0.5 ? -1 : 1) * (0.16 + Math.random() * 0.38);
+      }
     }
     let last = 0;
     function frame(t){
@@ -800,10 +873,22 @@ footer{
         f.y += f.vy * dt;
         f.ph += f.sp * dt;
         f.tw += f.ts * dt;
-        if (f.y - f.r * 2.2 > H){ f.y = -f.r * 2.2; f.x = Math.random() * W; }
+        const edge = f.crystal ? f.r * 1.5 : f.r * 2.2;
+        if (f.y - edge > H){ f.y = -edge; f.x = Math.random() * W; }
         /* a slow sideways swing, each flake on its own phase and width, so
            the fall crosses itself instead of running down in straight lines */
         const x = f.x + Math.sin(f.ph) * f.sway;
+        if (f.crystal){
+          /* a crystal turns as it falls, slowly, the way a real one does */
+          f.rot += f.vRot * dt;
+          ctx.globalAlpha = Math.max(0.06, f.a * (0.93 + Math.sin(f.tw) * 0.07));
+          ctx.save();
+          ctx.translate(x, f.y);
+          ctx.rotate(f.rot);
+          ctx.drawImage(crystal, -f.r, -f.r, f.r * 2, f.r * 2);
+          ctx.restore();
+          continue;
+        }
         const R = f.r * 2.05;
         /* each flake breathes in brightness on its own slow cycle */
         ctx.globalAlpha = Math.max(0.05, f.a * (0.88 + Math.sin(f.tw) * 0.12));
