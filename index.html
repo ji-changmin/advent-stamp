@@ -810,11 +810,15 @@ footer{
       g.fillStyle = ice;
       g.beginPath(); g.arc(mid, mid, R * 0.62, 0, Math.PI * 2); g.fill();
       g.globalCompositeOperation = "source-over";
-      /* halving it is what softens the edge */
+      /* the arms reach only about 22% of the way to the canvas edge, so the
+         sprite is cropped to the crystal itself: drawn at n pixels, a crystal
+         is n pixels across. Halving it is what softens the edge. */
+      const side = Math.round(work.width * 0.47);
+      const corner = (work.width - side) / 2;
       const out = crystal.getContext("2d");
       out.imageSmoothingEnabled = true;
       out.imageSmoothingQuality = "high";
-      out.drawImage(work, 0, 0, CRYSTAL, CRYSTAL);
+      out.drawImage(work, corner, corner, side, side, 0, 0, CRYSTAL, CRYSTAL);
     })();
 
     function size(){
@@ -855,7 +859,7 @@ footer{
         const t = order[k]; order[k] = order[j]; order[j] = t;
         const f = flakes[order[k]];
         f.crystal = true;
-        f.r = 4.8 + Math.random() * 2.8;
+        f.r = 5.2 + Math.random() * 3.0;
         f.vy = (reduce ? 9 : 11) + Math.random() * 9;
         f.sway = 7 + Math.random() * 17;
         f.a = 0.45 + Math.random() * 0.35;
