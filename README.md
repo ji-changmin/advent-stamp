@@ -33,7 +33,14 @@ One person's jam stamp is pressed inside the circle — a crayon jar scribble in
 thumping in. When the same day carries both stamps the day becomes a **postage stamp**: a square
 of warm cream paper whose four sides are bitten by six half-round perforations (an SVG mask in
 `index.html`), with that day's doodle on it, tilted a degree or two. It has no number tab, no
-shadow and no glow — it lies flat on the painting. The doodle is fixed by the day number
+shadow and no glow — it lies flat on the painting.
+
+The paper does not simply appear. The tap that finishes a day drops the stamp from a little
+above — larger, faint and tilted — and it lands with a quick press into the paper (`stampStick`,
+340 ms). Tapping a finished day again lifts your own stamp: the paper tilts, rises and fades out
+over 280 ms (`stampPeel`) before the day shows the one stamp that stayed. Both motions are CSS
+keyframes on `opacity` and `transform` only, they run only for the tap that changes the day (a
+reload never replays them), and they end exactly on the old flat, shadowless stamp. The doodle is fixed by the day number
 (`doodles.png`, day N → tile N), so both phones see the same one, and all twenty-four come up
 exactly once across the month. Tapping the circle again lifts only your own stamp.
 
@@ -49,7 +56,12 @@ lettering painted on a vintage sign; it never moves.
 
 A canvas over the page drops a few dozen snowflakes, and `pointer-events: none` keeps every tap
 on the board. The roof lights are glow layers cut from the picture itself, each pulsing on its
-own timing over a slow breathing halo — so the bulbs twinkle where they were painted.
+own timing over a slow breathing halo — so the bulbs twinkle where they were painted. On top of
+that, one small screen-blended dot sits on every painted bulb (twenty of them, their centres and
+red/green/yellow colour read off the picture); each dot fades from almost nothing to a white-hot
+centre on its colour's own cycle, so the roof goes red-yellow-green blinking instead of a faint
+steady glow. Standard `@keyframes` on `opacity`/`transform` only, so iOS Safari twinkles the
+same way.
 
 ## Whose stamp a phone presses
 
