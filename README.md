@@ -108,18 +108,21 @@ It is one book on a winter night: a red crayon cover, the left page's edge showi
 page itself in warm paper with a little grain. Each page says `DAY 01` … `DAY 24`, the jam
 opened that morning, and five stars for each of us. There is no memo field and nothing to
 type. Each of us is a crayon mascot face at the left of the row, not a written name
-(`char-raon.webp` for red, `char-nuri.webp` for green), and a soft warm halo marks my own row.
+(`raon-stamp.webp` for red, `nuri-stamp.webp` for green), and a soft warm halo marks my own row.
 
 - **The jam names** are one line of data in `index.html` (`const JAM = { … }`), filled for
-  days 1–7, and set in **Gaegu** (Google Fonts, 400/700, linked in the head beside the two
+  days 1–8, and set in **Gaegu** (Google Fonts, 400/700, linked in the head beside the two
   small `gaegu-*.woff2` the page already carried), the round pen-handwriting of the copybook
   the book is drawn after. A day that has no name yet reads `아직 등록 전`; adding a name
   later is one edit.
-- **The stars** are one yellow pencil-line star, `star-line.webp` (a 128px drawing). A place
-  with no score draws no star at all — only a faint dashed ring (26px, warm brown at 0.36)
-  where the star will go; giving a score hides the ring and lays the pencil star over the
-  place, clipped across it — its left half or the whole of it — so half a star is half drawn.
-  Each star carries its own small tilt and size so the row looks pressed by hand rather than
+- **The stars** are three crayon drawings stacked in each place, all of them 128px: a pale
+  dashed star, `star-dashed.webp`, for a spot with no score yet; a line star for a trailing
+  half point; and a filled star for a whole point, the last two drawn in the row's ink —
+  `star-red-line.webp` / `star-red-filled.webp` for red, `star-green-line.webp` /
+  `star-green-filled.webp` for green. A score picks one drawing per place (whole points
+  filled, the trailing half as the line star, the rest dashed), and only that drawing is
+  shown, so nothing is cut in half any more. Each star carries its own small tilt (up to
+  2.5°) and size so the row looks pressed by hand rather than
   printed. The score can be slid across the row with a finger or the mouse — every half step
   under the pointer shows at once and is saved when the hand lifts. A drag past the first
   star clears it, and tapping the same score again takes it back to none. The page belongs

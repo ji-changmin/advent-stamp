@@ -8,7 +8,13 @@
 <meta name="apple-mobile-web-app-title" content="Advent">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="preload" as="image" href="board.webp">
-<link rel="preload" as="image" href="star-line.webp">
+<link rel="preload" as="image" href="star-dashed.webp">
+<link rel="preload" as="image" href="star-red-line.webp">
+<link rel="preload" as="image" href="star-green-line.webp">
+<link rel="preload" as="image" href="star-red-filled.webp">
+<link rel="preload" as="image" href="star-green-filled.webp">
+<link rel="preload" as="image" href="raon-stamp.webp">
+<link rel="preload" as="image" href="nuri-stamp.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&display=swap">
@@ -401,12 +407,13 @@ body.book-open{overflow:hidden}
   touch-action:none;
 }
 button.star{cursor:pointer}
-/* a score starts as an empty place: no star is drawn at all, only a soft
-   dashed ring showing where one will be. The yellow pencil line star is laid
-   over it once a score is given, clipped to the fraction scored (a half or
-   the whole of it), so half a star is half drawn. The tilt and the little
-   size wobble live on the wrapper, so the fill's clip stays a clean straight
-   cut across the star even when it is set askew. */
+/* a score is crayon now: three drawings of a star wait in the same place — a
+   pale dashed one for an empty spot, a coloured line one for half a point
+   and a filled one for a whole point. Whose row it is decides the ink (Raon
+   red, Nuri green), so one row never mixes the two. Only the drawing that
+   matches the score is shown; the other two stay hidden but decoded, so a
+   drag across the row flips to the next drawing at once instead of waiting
+   for a file. The tilt and the little size wobble live on the wrapper. */
 .star .pair{
   position:relative;display:block;width:80%;height:80%;
   transform:rotate(var(--r,0deg)) scale(var(--s,1));
@@ -415,24 +422,14 @@ button.star{cursor:pointer}
 .star .pair img{
   position:absolute;left:0;top:0;display:block;width:100%;height:100%;
   pointer-events:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none;
+  opacity:0;transition:opacity .12s ease;
 }
-/* the empty place: a dashed ring a little smaller than the star, so the
-   star sits snugly inside it once it appears */
-.star .pair .ph{
-  position:absolute;left:50%;top:50%;
-  width:clamp(24px,6.7vw,26px);height:clamp(24px,6.7vw,26px);
-  transform:translate(-50%,-50%);
-  border:1.8px dashed rgba(155,118,76,.36);border-radius:50%;
-  opacity:1;transition:opacity .12s ease;
-}
-/* the pencil yellow is a touch deeper than the cream paper under it, so the
-   line keeps its edge without turning into a printed yellow */
-.star .pair img.s-fill{opacity:0;filter:saturate(1.12) contrast(1.05);transition:opacity .12s ease}
-/* as soon as any part of a star is on the page the ring goes, so a half star
-   keeps its empty half plain and reads clearly as a half */
-.star.on .pair .ph{opacity:0}
-.star.on .pair img.s-fill{opacity:1}
-.star.ro .pair img.s-fill{opacity:.9}
+.star[data-st="0"] .pair img.s-dash,
+.star[data-st="h"] .pair img.s-half,
+.star[data-st="1"] .pair img.s-full{opacity:1}
+/* the other phone's row is read only, so its stars sit a shade quieter */
+.star.ro[data-st="h"] .pair img.s-half,
+.star.ro[data-st="1"] .pair img.s-full{opacity:.9}
 .star:active{transform:scale(.86)}
 .star.ro{cursor:default}
 .pg-row.pressing .star{transform:scale(.94)}
@@ -1041,14 +1038,22 @@ button.star{cursor:pointer}
     4: "각종 베리류 (블랙베리·라즈베리·블루베리 추정)",
     5: "배 · 만다린 · 시나몬 잼",
     6: "카라멜 초콜릿",
-    7: "백도 · 천도 잼"
+    7: "백도 · 천도 잼",
+    8: "콩코드 포도 잼"
   };
 
   /* each of us is a mascot picture now, not a written name; the red/green
      stamp colours and the server's p1/p2 keys stay exactly as they were */
   const PERSON = {
-    red:   { name: "라온", icon: "char-raon.webp" },
-    green: { name: "누리", icon: "char-nuri.webp" }
+    red:   { name: "라온", icon: "raon-stamp.webp" },
+    green: { name: "누리", icon: "nuri-stamp.webp" }
+  };
+
+  /* the crayon drawings of a star, by row: the empty spot is the same pale
+     dashed star for both of us, the rest are drawn in that row's ink */
+  const STAR_ART = {
+    red:   { half: "star-red-line.webp",   full: "star-red-filled.webp" },
+    green: { half: "star-green-line.webp", full: "star-green-filled.webp" }
   };
 
   const bookModal  = document.getElementById("bookModal");
@@ -1060,14 +1065,20 @@ button.star{cursor:pointer}
   const btnNext    = document.getElementById("bkNext");
   let curDay = 1, flipping = false, bookTimer = 0, pageQueue = 0;
 
-  /* one star: a faint dashed ring marks the empty place, and the yellow
-     pencil line star is laid over it, clipped to the fraction that was scored
-     (0, 0.5 or 1), so half a star is half drawn */
-  function starHTML(f){
-    const cut = Math.max(0, Math.min(1, 1 - f));
+  /* one star: a whole point is a filled star, a trailing half point is the
+     line star, and every place not scored yet is the dashed star. No half
+     cut any more — each of the three is its own crayon drawing. */
+  function starState(i, val){
+    if (i < Math.floor(val)) return "1";
+    if (i === Math.floor(val) && (val % 1 >= 0.5)) return "h";
+    return "0";
+  }
+  function starHTML(who){
+    const art = STAR_ART[who];
     return '<span class="pair">' +
-      '<span class="ph" aria-hidden="true"></span>' +
-      '<img class="s-fill" src="star-line.webp" alt="" draggable="false" style="clip-path:inset(0 ' + (cut * 100).toFixed(1) + '% 0 0)">' +
+      '<img class="s-dash" src="star-dashed.webp" alt="" draggable="false">' +
+      '<img class="s-half" src="' + art.half + '" alt="" draggable="false">' +
+      '<img class="s-full" src="' + art.full + '" alt="" draggable="false">' +
       '</span>';
   }
 
@@ -1084,15 +1095,16 @@ button.star{cursor:pointer}
       const v = ratingOf(day, who);
       let stars = "";
       for (let k = 1; k <= 5; k++){
-        /* every star sits a little its own way, like it was pressed by hand */
-        const r = (((day * 7 + k * 13) % 9) - 4) * 0.8;
+        const st = starState(k - 1, v);
+        /* every star sits a little its own way, like it was pressed by hand:
+           at most 2.5 degrees off, and a hair larger or smaller */
+        const r = (((day * 7 + k * 13) % 9) - 4) * 0.625;
         const sc = 0.96 + (((day * 11 + k * 7) % 5) * 0.018);
-        const f = Math.max(0, Math.min(1, v - (k - 1)));
-        const art = starHTML(f);
+        const art = starHTML(who);
         const look = '--r:' + r.toFixed(2) + 'deg;--s:' + sc.toFixed(3);
         stars += mine
-          ? '<button type="button" class="star' + (f > 0 ? " on" : "") + '" data-v="' + k + '" style="' + look + '" aria-label="' + p.name + ' 별점 ' + k + '점" aria-pressed="' + (f > 0) + '">' + art + '</button>'
-          : '<span class="star ro' + (f > 0 ? " on" : "") + '" style="' + look + '">' + art + '</span>';
+          ? '<button type="button" class="star" data-v="' + k + '" data-st="' + st + '" style="' + look + '" aria-label="' + p.name + ' 별점 ' + k + '점" aria-pressed="' + (st === "0" ? "false" : "true") + '">' + art + '</button>'
+          : '<span class="star ro" data-st="' + st + '" style="' + look + '">' + art + '</span>';
       }
       return '<div class="pg-row' + (mine ? " mine" : "") + '" data-who="' + who + '" data-score="' + v + '">' +
         '<span class="jarwrap"><img class="char" src="' + p.icon + '" alt="' + p.name + '" draggable="false"></span>' +
@@ -1114,12 +1126,9 @@ button.star{cursor:pointer}
       const v = ratingOf(curDay, row.dataset.who);
       row.dataset.score = v;
       [].forEach.call(row.querySelectorAll(".star"), (el, i)=>{
-        const f = Math.max(0, Math.min(1, v - i));
-        el.classList.toggle("on", f > 0);
-        el.classList.toggle("half", f > 0 && f < 1);
-        const fill = el.querySelector("img.s-fill");
-        if (fill) fill.style.clipPath = "inset(0 " + (Math.max(0, Math.min(1, 1 - f)) * 100).toFixed(1) + "% 0 0)";
-        if (el.tagName === "BUTTON") el.setAttribute("aria-pressed", f > 0 ? "true" : "false");
+        const st = starState(i, v);
+        el.dataset.st = st;
+        if (el.tagName === "BUTTON") el.setAttribute("aria-pressed", st === "0" ? "false" : "true");
       });
     });
   }
