@@ -115,16 +115,16 @@ type. Each of us is a crayon mascot face at the left of the row, not a written n
   small `gaegu-*.woff2` the page already carried), the round pen-handwriting of the copybook
   the book is drawn after. A day that has no name yet reads `아직 등록 전`; adding a name
   later is one edit.
-- **The stars** are two oil-pastel pictures, `star-empty.webp` and `star-filled.webp` (128px
-  drawings, the fill laid exactly over the soft empty outline at 0.46 opacity). The score
-  clips the fill across the star — none, its left half, or the whole of it — and each star
-  carries its own small tilt and size so the row looks pressed by hand rather than printed.
-  Scoring is half a star each: tapping the left half of a star gives 0.5, the right half
-  the whole point, and the score can be slid across the row with a finger or the mouse — every
-  half step under the pointer shows at once and is saved when the hand lifts. A drag past the
-  first star clears it, and tapping the same score again takes it back to none. The page
-  belongs to whoever the phone is (`?me=red` or `?me=green`, or the jam stamp chosen at the
-  top): only that person's row can be scored, the other row only shows.
+- **The stars** are one yellow pencil-line star, `star-line.webp` (a 128px drawing). A place
+  with no score draws no star at all — only a faint dashed ring (26px, warm brown at 0.36)
+  where the star will go; giving a score hides the ring and lays the pencil star over the
+  place, clipped across it — its left half or the whole of it — so half a star is half drawn.
+  Each star carries its own small tilt and size so the row looks pressed by hand rather than
+  printed. The score can be slid across the row with a finger or the mouse — every half step
+  under the pointer shows at once and is saved when the hand lifts. A drag past the first
+  star clears it, and tapping the same score again takes it back to none. The page belongs
+  to whoever the phone is (`?me=red` or `?me=green`, or the jam stamp chosen at the top):
+  only that person's row can be scored, the other row only shows.
 - **The page turns** at the spine: a leaf lifts and swings left while the next page waits
   under it. The arrows at the page's edges turn it, a sideways swipe turns it, and the arrow
   keys do on a keyboard. `3 / 24` at the foot says where we are, and the book opens on today.

@@ -8,8 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="Advent">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="preload" as="image" href="board.webp">
-<link rel="preload" as="image" href="star-filled.webp">
-<link rel="preload" as="image" href="star-empty.webp">
+<link rel="preload" as="image" href="star-line.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&display=swap">
@@ -402,10 +401,12 @@ body.book-open{overflow:hidden}
   touch-action:none;
 }
 button.star{cursor:pointer}
-/* the oil-pastel star is drawn twice: a soft empty outline, and the painted
-   star laid exactly over it. The tilt and the little size wobble live on the
-   wrapper, so the fill's clip stays a clean straight cut across the star
-   (0, a half, or the whole of it) even when the star is set askew. */
+/* a score starts as an empty place: no star is drawn at all, only a soft
+   dashed ring showing where one will be. The yellow pencil line star is laid
+   over it once a score is given, clipped to the fraction scored (a half or
+   the whole of it), so half a star is half drawn. The tilt and the little
+   size wobble live on the wrapper, so the fill's clip stays a clean straight
+   cut across the star even when it is set askew. */
 .star .pair{
   position:relative;display:block;width:80%;height:80%;
   transform:rotate(var(--r,0deg)) scale(var(--s,1));
@@ -415,8 +416,23 @@ button.star{cursor:pointer}
   position:absolute;left:0;top:0;display:block;width:100%;height:100%;
   pointer-events:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none;
 }
-.star .pair img.s-empty{opacity:.46}
-.star.ro .pair img.s-fill{opacity:.85}
+/* the empty place: a dashed ring a little smaller than the star, so the
+   star sits snugly inside it once it appears */
+.star .pair .ph{
+  position:absolute;left:50%;top:50%;
+  width:clamp(24px,6.7vw,26px);height:clamp(24px,6.7vw,26px);
+  transform:translate(-50%,-50%);
+  border:1.8px dashed rgba(155,118,76,.36);border-radius:50%;
+  opacity:1;transition:opacity .12s ease;
+}
+/* the pencil yellow is a touch deeper than the cream paper under it, so the
+   line keeps its edge without turning into a printed yellow */
+.star .pair img.s-fill{opacity:0;filter:saturate(1.12) contrast(1.05);transition:opacity .12s ease}
+/* as soon as any part of a star is on the page the ring goes, so a half star
+   keeps its empty half plain and reads clearly as a half */
+.star.on .pair .ph{opacity:0}
+.star.on .pair img.s-fill{opacity:1}
+.star.ro .pair img.s-fill{opacity:.9}
 .star:active{transform:scale(.86)}
 .star.ro{cursor:default}
 .pg-row.pressing .star{transform:scale(.94)}
@@ -1044,14 +1060,14 @@ button.star{cursor:pointer}
   const btnNext    = document.getElementById("bkNext");
   let curDay = 1, flipping = false, bookTimer = 0, pageQueue = 0;
 
-  /* one star: the soft empty outline, and the oil-pastel star laid exactly
-     over it, clipped to the fraction that was scored (0, 0.5 or 1), so half a
-     star is half painted */
+  /* one star: a faint dashed ring marks the empty place, and the yellow
+     pencil line star is laid over it, clipped to the fraction that was scored
+     (0, 0.5 or 1), so half a star is half drawn */
   function starHTML(f){
     const cut = Math.max(0, Math.min(1, 1 - f));
     return '<span class="pair">' +
-      '<img class="s-empty" src="star-empty.webp" alt="" draggable="false">' +
-      '<img class="s-fill" src="star-filled.webp" alt="" draggable="false" style="clip-path:inset(0 ' + (cut * 100).toFixed(1) + '% 0 0)">' +
+      '<span class="ph" aria-hidden="true"></span>' +
+      '<img class="s-fill" src="star-line.webp" alt="" draggable="false" style="clip-path:inset(0 ' + (cut * 100).toFixed(1) + '% 0 0)">' +
       '</span>';
   }
 
