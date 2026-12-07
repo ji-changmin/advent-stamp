@@ -107,13 +107,17 @@ The small book drawn on the sky under the cabin opens a cream page for each day,
 It is one book on a winter night: a red crayon cover, the left page's edge showing, and the
 page itself in warm paper with a little grain. Each page says `DAY 01` … `DAY 24`, the jam
 opened that morning, and five stars for each of us. There is no memo field and nothing to
-type.
+type. Each of us is a crayon mascot face at the left of the row, not a written name
+(`char-raon.webp` for red, `char-nuri.webp` for green), and a soft warm halo marks my own row.
 
-- **The jam names** are one line of data in `index.html` (`const JAM = { 3: "구아바 잼", … }`).
-  A day that has no name yet reads `아직 등록 전`; adding a name later is one edit.
-- **The stars** are one point each. The page belongs to whoever the phone is (`?me=red` or
-  `?me=green`, or the jam stamp chosen at the top): only that person's row can be tapped, the
-  other row only shows. Tapping the star you already gave takes the score back to none.
+- **The jam names** are one line of data in `index.html` (`const JAM = { … }`), filled for
+  days 1–7. A day that has no name yet reads `아직 등록 전`; adding a name later is one edit.
+- **The stars** are half a star each: tapping the left half of a star gives 0.5, the right half
+  the whole point, and the score can be slid across the row with a finger or the mouse — every
+  half step under the pointer shows at once and is saved when the hand lifts. A drag past the
+  first star clears it, and tapping the same score again takes it back to none. The page
+  belongs to whoever the phone is (`?me=red` or `?me=green`, or the jam stamp chosen at the
+  top): only that person's row can be scored, the other row only shows.
 - **The page turns** at the spine: a leaf lifts and swings left while the next page waits
   under it. The arrows at the page's edges turn it, a sideways swipe turns it, and the arrow
   keys do on a keyboard. `3 / 24` at the foot says where we are, and the book opens on today.

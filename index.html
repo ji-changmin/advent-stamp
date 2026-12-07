@@ -366,28 +366,46 @@ body.book-open{overflow:hidden}
   gap:clamp(16px,3.2vh,28px);
 }
 .pg-row{display:flex;align-items:center;justify-content:center;gap:clamp(5px,2vw,10px)}
-.jarwrap{display:flex;flex-direction:column;align-items:center;gap:1px;flex:0 0 auto;width:clamp(40px,10.8vw,46px)}
-.jarwrap .jar{display:block;width:100%;height:auto}
+.jarwrap{display:flex;flex-direction:column;align-items:center;gap:1px;flex:0 0 auto;width:auto;position:relative}
+.jarwrap .jar{display:block;width:clamp(40px,10.8vw,46px);height:auto}
 .jarwrap em{font-style:normal;font-size:10px;line-height:1;letter-spacing:.4px;color:#8a6438;opacity:.72}
-.stars{display:flex;align-items:center;gap:0}
+.jarwrap .char{display:block;width:clamp(28px,8.6vw,34px);height:auto;pointer-events:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
+/* a quiet warm halo marks the row that is mine, so the two mascots read at a glance */
+.pg-row.mine .jarwrap::before{
+  content:"";position:absolute;left:50%;top:50%;width:150%;height:150%;
+  transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle, rgba(245,185,47,.20), rgba(245,185,47,0) 68%);
+}
+.stars{
+  display:flex;align-items:center;gap:0;
+  /* a finger on the stars rates; it must not scroll the page or turn the leaf */
+  touch-action:none;
+  -webkit-user-select:none;user-select:none;
+  -webkit-touch-callout:none;
+}
 .star{
   display:flex;align-items:center;justify-content:center;
   width:clamp(34px,10.6vw,41px);height:clamp(34px,10.6vw,41px);
   padding:0;margin:0;border:0;background:none;
   -webkit-tap-highlight-color:transparent;
   transition:transform .13s ease;
+  touch-action:none;
 }
 button.star{cursor:pointer}
 .star svg{display:block;width:76%;height:76%;overflow:visible;transform:rotate(var(--r,0deg))}
-.star path{
+/* the outline is always drawn whole; the fill underneath is clipped to the
+   part of the star that was scored, so half a star reads at a glance */
+.star path.base{
   fill:none;stroke:#b98a52;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round;
-  transition:fill .12s ease,stroke .12s ease;
 }
-.star.on path{fill:#f5b92f;stroke:#c8891a}
+.star path.fill{fill:#f5b92f;stroke:none}
+.star.on path.base{stroke:#c8891a}
 .star:active{transform:scale(.86)}
 .star.ro{cursor:default}
-.star.ro path{stroke:#c5a37a}
-.star.ro.on path{fill:#efc65f;stroke:#c8891a;opacity:.85}
+.star.ro path.base{stroke:#c5a37a}
+.star.ro path.fill{fill:#efc65f;opacity:.85}
+.pg-row.pressing .star{transform:scale(.94)}
+.pg-row.dragging .star{transition:none}
 
 .pg-foot{
   margin-top:auto;display:flex;align-items:center;justify-content:center;gap:11px;
@@ -577,8 +595,9 @@ button.star{cursor:pointer}
   let me = null;                 /* "red" | "green" | null */
 
   let S = { p1:{}, p2:{} };      /* day -> {o:0|1, t:ms} */
-  /* the book's scores: one to five stars per person per day, and the moment
-     each was set, so the two phones merge them the same way they merge stamps */
+  /* the book's scores: half a star at a time, 0.5 to 5, per person per day,
+     and the moment each was set, so the two phones merge them the same way
+     they merge stamps */
   let R = {};                    /* day -> {red:1..5, green:1..5} */
   let RT = {};                   /* day -> {red:ms, green:ms} */
   let bookOpen = false;          /* the jam review book is on screen */
@@ -780,9 +799,9 @@ button.star{cursor:pointer}
         const day = parseInt(k, 10);
         if (!(day >= 1 && day <= DAYS)) continue;
         for (const who of ["red","green"]){
-          const v = (rs[k] && typeof rs[k][who] === "number") ? Math.round(rs[k][who]) : 0;
+          const v = (rs[k] && typeof rs[k][who] === "number") ? halfOf(rs[k][who]) : 0;
           const t = (rt[k] && typeof rt[k][who] === "number") ? Math.floor(rt[k][who]) : 0;
-          setRating(day, who, (v >= 1 && v <= 5) ? v : 0, (t > 0) ? t : 0);
+          setRating(day, who, (v >= 0.5 && v <= 5) ? v : 0, (t > 0) ? t : 0);
         }
       }
     }catch(e){}
@@ -791,6 +810,11 @@ button.star{cursor:pointer}
   /* ---------- the stars of one day ---------- */
   function ratingOf(day, who){ return (R[day] && R[day][who]) || 0; }
   function rateTime(day, who){ return (RT[day] && RT[day][who]) || 0; }
+  /* a score is half a star at a time: 0, 0.5, 1, ... 5 */
+  function halfOf(v){
+    const n = Math.round(Number(v) * 2) / 2;
+    return (isFinite(n) && n >= 0.5 && n <= 5) ? n : 0;
+  }
   function setRating(day, who, v, t){
     if (!RT[day]) RT[day] = {};
     RT[day][who] = t;
@@ -854,7 +878,7 @@ button.star{cursor:pointer}
       if (!(day >= 1 && day <= DAYS)) continue;
       for (const who of ["red","green"]){
         const rawV = (rs && rs[k]) ? rs[k][who] : 0;
-        const v = (typeof rawV === "number" && rawV >= 1 && rawV <= 5) ? Math.round(rawV) : 0;
+        const v = (typeof rawV === "number" && rawV >= 0.5 && rawV <= 5) ? halfOf(rawV) : 0;
         const rawT = (rts && rts[k]) ? rts[k][who] : 0;
         const t = (typeof rawT === "number" && rawT > 0) ? Math.floor(rawT) : 0;
         const curV = ratingOf(day, who), curT = rateTime(day, who);
@@ -978,10 +1002,22 @@ button.star{cursor:pointer}
      in the same board on the server, day by day, so neither phone can wipe
      the other's stars.
      ------------------------------------------------------------------ */
-  /* 빵이 님이 알려주는 날의 잼 이름을 여기에 적는다 (예: 3: "구아바 잼") */
+  /* the jam opened on each morning, as it was told to us */
   const JAM = {
+    1: "만다린 패션후르츠 잼",
+    2: "헤이즐넛 초콜릿 스프레드",
     3: "구아바 잼",
-    5: "배 · 만다린 · 시나몬 잼"
+    4: "각종 베리류 (블랙베리·라즈베리·블루베리 추정)",
+    5: "배 · 만다린 · 시나몬 잼",
+    6: "카라멜 초콜릿",
+    7: "백도 · 천도 잼"
+  };
+
+  /* each of us is a mascot picture now, not a written name; the red/green
+     stamp colours and the server's p1/p2 keys stay exactly as they were */
+  const PERSON = {
+    red:   { name: "라온", icon: "char-raon.webp" },
+    green: { name: "누리", icon: "char-nuri.webp" }
   };
 
   const bookModal  = document.getElementById("bookModal");
@@ -995,6 +1031,16 @@ button.star{cursor:pointer}
 
   const STAR_PATH = "M12 2.9 14.7 8.4 20.7 9.3 16.4 13.5 17.4 19.4 12 16.6 6.6 19.4 7.6 13.5 3.3 9.3 9.3 8.4Z";
 
+  /* one star: a full outline, and a gold copy of it clipped to the fraction
+     of the star that was scored (0, 0.5 or 1), so a half star is half gold */
+  function starSVG(day, who, k, f){
+    const id = "sc-" + day + "-" + who + "-" + k;
+    return '<svg viewBox="0 0 24 24" aria-hidden="true">' +
+      '<defs><clipPath id="' + id + '"><rect x="0" y="0" width="' + (f * 24).toFixed(2) + '" height="24"/></clipPath></defs>' +
+      '<path class="fill" d="' + STAR_PATH + '" clip-path="url(#' + id + ')"/>' +
+      '<path class="base" d="' + STAR_PATH + '"/></svg>';
+  }
+
   function todayDay(){
     const d = new Date().getDate();
     return Math.min(DAYS, Math.max(1, d));
@@ -1002,22 +1048,22 @@ button.star{cursor:pointer}
 
   function pageHTML(day){
     const jam = JAM[day] || "";
-    const svg = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + STAR_PATH + '"/></svg>';
     function row(who){
       const mine = (me === who);
+      const p = PERSON[who];
       const v = ratingOf(day, who);
       let stars = "";
       for (let k = 1; k <= 5; k++){
         /* every star sits a little its own way, like it was drawn by hand */
         const r = (((day * 7 + k * 13) % 9) - 4) * 0.55;
-        const on = k <= v;
+        const f = Math.max(0, Math.min(1, v - (k - 1)));
+        const svg = starSVG(day, who, k, f);
         stars += mine
-          ? '<button type="button" class="star' + (on ? " on" : "") + '" data-v="' + k + '" style="--r:' + r.toFixed(2) + 'deg" aria-label="' + k + '점" aria-pressed="' + (k === v) + '">' + svg + '</button>'
-          : '<span class="star ro' + (on ? " on" : "") + '" style="--r:' + r.toFixed(2) + 'deg">' + svg + '</span>';
+          ? '<button type="button" class="star' + (f > 0 ? " on" : "") + '" data-v="' + k + '" style="--r:' + r.toFixed(2) + 'deg" aria-label="' + p.name + ' 별점 ' + k + '점" aria-pressed="' + (f > 0) + '">' + svg + '</button>'
+          : '<span class="star ro' + (f > 0 ? " on" : "") + '" style="--r:' + r.toFixed(2) + 'deg">' + svg + '</span>';
       }
-      return '<div class="pg-row" data-who="' + who + '">' +
-        '<span class="jarwrap"><img class="jar" src="stamp-' + who + '.webp" alt="" draggable="false"><em>' +
-          (who === "red" ? "빵이" : "친구") + '</em></span>' +
+      return '<div class="pg-row' + (mine ? " mine" : "") + '" data-who="' + who + '" data-score="' + v + '">' +
+        '<span class="jarwrap"><img class="char" src="' + p.icon + '" alt="' + p.name + '" draggable="false"></span>' +
         '<span class="stars">' + stars + '</span></div>';
     }
     return '<div class="pg-day">DAY ' + pad2(day) + '</div>' +
@@ -1030,14 +1076,18 @@ button.star{cursor:pointer}
   }
 
   /* the stars are repainted in place, so a score from the other phone never
-     rebuilds the page under a finger */
+     rebuilds the page under a finger (and a drag keeps its pointer capture) */
   function paintStars(){
     [].forEach.call(pageA.querySelectorAll(".pg-row"), (row)=>{
       const v = ratingOf(curDay, row.dataset.who);
+      row.dataset.score = v;
       [].forEach.call(row.querySelectorAll(".star"), (el, i)=>{
-        const k = i + 1;
-        el.classList.toggle("on", k <= v);
-        if (el.tagName === "BUTTON") el.setAttribute("aria-pressed", k === v ? "true" : "false");
+        const f = Math.max(0, Math.min(1, v - i));
+        el.classList.toggle("on", f > 0);
+        el.classList.toggle("half", f > 0 && f < 1);
+        const rect = el.querySelector("clipPath rect");
+        if (rect) rect.setAttribute("width", (f * 24).toFixed(2));
+        if (el.tagName === "BUTTON") el.setAttribute("aria-pressed", f > 0 ? "true" : "false");
       });
     });
   }
@@ -1050,6 +1100,8 @@ button.star{cursor:pointer}
      underneath, so it is uncovered from the right edge as the leaf turns */
   function goTo(day, dir){
     if (day < 1 || day > DAYS) return;
+    /* a score being dragged belongs to the page it started on */
+    if (drag){ drag.row.classList.remove("pressing", "dragging"); drag = null; save(); pushServer(); }
     /* a quick second tap is not dropped: it waits for the page to finish */
     if (flipping){ pageQueue += (dir > 0 ? 1 : -1); return; }
     if (day === curDay) return;
@@ -1094,6 +1146,7 @@ button.star{cursor:pointer}
   }
   function closeBook(){
     if (!bookOpen) return;
+    if (drag){ drag.row.classList.remove("pressing", "dragging"); drag = null; save(); pushServer(); }
     bookOpen = false;
     bookModal.classList.remove("open");
     bookModal.setAttribute("aria-hidden", "true");
@@ -1111,26 +1164,112 @@ button.star{cursor:pointer}
   btnPrev.addEventListener("click", ()=>goTo(curDay - 1, -1));
   btnNext.addEventListener("click", ()=>goTo(curDay + 1, 1));
 
-  /* one star at a time: tap 4 to give four, tap the same star again to clear */
+  /* ------------------------------------------------------------------
+     scoring the stars
+     Half a star at a time: tapping the left half of a star gives it a half
+     point, the right half the whole point, and the same score tapped again
+     clears it. A finger or the mouse can also slide across the row: every
+     half step under the pointer is painted at once, and the score is saved
+     when the hand lifts. A drag all the way past the first star clears it.
+     ------------------------------------------------------------------ */
+  let drag = null;                 /* the pointer that is on the stars */
+  let lastPointerUp = 0;           /* a finger's click must not score twice */
+  const DRAG_SLOP = 5;             /* pixels before a press becomes a drag */
+
+  function scoreFromX(starsEl, x, allowClear){
+    const r = starsEl.getBoundingClientRect();
+    if (!r.width) return 0;
+    const rel = (x - r.left) / (r.width / 5);     /* 0..5, in stars */
+    if (rel <= 0) return allowClear ? 0 : 0.5;
+    if (rel >= 5) return 5;
+    return Math.min(5, Math.max(0.5, Math.ceil(rel * 2) / 2));
+  }
+
+  function rateHere(v){
+    const now = Date.now();
+    if (ratingOf(curDay, me) === v) return;
+    setRating(curDay, me, v, now);
+    paintStars();
+  }
+
+  function saveRating(){
+    save();
+    pushServer();
+    if (navigator.vibrate){ try{ navigator.vibrate(8); }catch(e){} }
+  }
+
+  pageA.addEventListener("pointerdown", (ev)=>{
+    const b = ev.target.closest("button.star");
+    if (!b) return;
+    if (ev.pointerType === "mouse" && ev.button !== 0) return;
+    if (!me){ closeBook(); hintMe(); return; }
+    const row = b.closest(".pg-row");
+    if (!row || row.dataset.who !== me) return;
+    const starsEl = row.querySelector(".stars");
+    drag = {
+      id: ev.pointerId, row: row, stars: starsEl,
+      x0: ev.clientX, y0: ev.clientY,
+      from: ratingOf(curDay, me), moved: false
+    };
+    try{ starsEl.setPointerCapture(ev.pointerId); }catch(e){}
+    row.classList.add("pressing");
+    ev.preventDefault();
+  }, { passive: false });
+
+  pageA.addEventListener("pointermove", (ev)=>{
+    if (!drag || ev.pointerId !== drag.id) return;
+    const dx = ev.clientX - drag.x0, dy = ev.clientY - drag.y0;
+    if (!drag.moved){
+      if (Math.abs(dx) < DRAG_SLOP && Math.abs(dy) < DRAG_SLOP) return;
+      drag.moved = true;
+      drag.row.classList.add("dragging");
+    }
+    rateHere(scoreFromX(drag.stars, ev.clientX, true));
+    ev.preventDefault();
+  }, { passive: false });
+
+  function endDrag(ev, cancelled){
+    if (!drag || ev.pointerId !== drag.id) return;
+    const d = drag;
+    drag = null;
+    d.row.classList.remove("pressing", "dragging");
+    try{ d.stars.releasePointerCapture(d.id); }catch(e){}
+    lastPointerUp = Date.now();
+    if (!cancelled && !d.moved){
+      /* a plain tap: half of a star or its whole, and the same score clears */
+      const v = scoreFromX(d.stars, ev.clientX, false);
+      const cur = ratingOf(curDay, me);
+      if (v > 0) setRating(curDay, me, cur === v ? 0 : v, Date.now());
+      paintStars();
+    }
+    if (ratingOf(curDay, me) !== d.from) saveRating();
+  }
+
+  pageA.addEventListener("pointerup", (ev)=>endDrag(ev, false));
+  pageA.addEventListener("pointercancel", (ev)=>endDrag(ev, true));
+
+  /* the keyboard (and an old browser without pointer events) still works:
+     a click with no pointer behind it scores the whole star it names */
   pageA.addEventListener("click", (ev)=>{
     const b = ev.target.closest(".star");
     if (!b) return;
     ev.preventDefault();
-    /* no stamp chosen yet: the book steps aside so the two stamps can be picked */
     if (!me){ closeBook(); hintMe(); return; }
     if (b.tagName !== "BUTTON") return;
+    if (Date.now() - lastPointerUp < 700) return;
     const v = parseInt(b.dataset.v, 10);
     if (!(v >= 1 && v <= 5)) return;
-    setRating(curDay, me, ratingOf(curDay, me) === v ? 0 : v, Date.now());
+    const cur = ratingOf(curDay, me);
+    setRating(curDay, me, cur === v ? 0 : v, Date.now());
     paintStars();
-    save();
-    pushServer();
-    if (navigator.vibrate){ try{ navigator.vibrate(8); }catch(e){} }
+    saveRating();
   });
 
   /* a sideways swipe carries the page over */
   let swX = 0, swY = 0, swT = 0, swOn = false;
   bookEl.addEventListener("touchstart", (ev)=>{
+    /* a finger that lands on the stars is scoring, not turning the page */
+    if (ev.target.closest(".stars")){ swOn = false; return; }
     if (ev.touches.length !== 1){ swOn = false; return; }
     swOn = true;
     swX = ev.touches[0].clientX;
