@@ -8,6 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="Advent">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="preload" as="image" href="board.webp">
+<link rel="preload" as="image" href="book-page-bg.webp">
 <link rel="preload" as="image" href="star-dashed.webp">
 <link rel="preload" as="image" href="star-red-line.webp">
 <link rel="preload" as="image" href="star-green-line.webp">
@@ -313,78 +314,78 @@ body.book-open{overflow:hidden}
 }
 .bk-close:active{opacity:1;transform:scale(.9)}
 
-/* the open book: red crayon cover, a sliver of the left page, the cream page */
+/* the book itself: a photograph of an open, curved book whose right page is
+   cream. Everything the reader touches is laid on that paper — never on the
+   spine, the red cover or the stacked page edges. */
 .book{
   position:relative;z-index:2;
-  width:min(92vw,420px);height:min(52vh,410px);min-height:372px;
+  width:min(96vw,460px,62vh);
+  aspect-ratio:1122 / 1402;
   touch-action:pan-y;
   -webkit-user-select:none;user-select:none;
-  animation:bookIn .32s cubic-bezier(.2,1.2,.4,1) both;
+  animation:bookIn .34s cubic-bezier(.2,1.2,.4,1) both;
+  --pg-left:13.55%;--pg-top:3.99%;--pg-w:79.32%;--pg-h:86.45%;
 }
-@keyframes bookIn{from{opacity:0;transform:scale(.955) translateY(6px)}to{opacity:1;transform:none}}
-.book .cover{
-  position:absolute;inset:-6px -8px -10px -6px;border-radius:14px 20px 20px 12px;
-  background:linear-gradient(90deg,#7c2d1c 0%,#a53c26 9%,#bd4c31 50%,#a1391f 92%,#782819 100%);
-  box-shadow:0 18px 44px rgba(0,0,0,.52), 0 0 0 1px rgba(58,16,9,.45), 0 1px 0 rgba(255,214,160,.12) inset;
-}
-.book .page-far{
-  position:absolute;left:0;top:0;bottom:0;width:8.5%;border-radius:10px 0 0 10px;
-  background:linear-gradient(90deg,#d9bd86,#f2e0b4 52%,#e6cf9f);
-  box-shadow:inset -8px 0 12px rgba(112,74,28,.22);
-}
-.book .page-wrap{
-  position:absolute;left:8%;right:0;top:0;bottom:0;overflow:hidden;
-  border-radius:0 12px 12px 0;perspective:1300px;
-  background:#f8eac3;
-  box-shadow:0 0 0 1px rgba(96,60,22,.12), inset 0 0 40px rgba(150,102,38,.10);
-}
-.book .page-wrap::before{
-  content:"";position:absolute;left:0;top:0;bottom:0;width:18px;z-index:7;pointer-events:none;
-  background:linear-gradient(90deg,rgba(120,80,32,.24),rgba(120,80,32,0));
-  box-shadow:-1px 0 0 rgba(120,80,32,.18);
-}
-.book .page-wrap::after{
-  content:"";position:absolute;left:0;right:0;bottom:0;height:8px;z-index:7;pointer-events:none;
-  background:repeating-linear-gradient(to bottom,#f1e2ba 0 1px,#dcc38f 1px 2px);opacity:.8;
+@keyframes bookIn{from{opacity:0;transform:scale(.965) translateY(6px)}to{opacity:1;transform:none}}
+.book-art{
+  position:absolute;inset:0;width:100%;height:100%;display:block;
+  pointer-events:none;-webkit-user-drag:none;
+  filter:drop-shadow(0 22px 30px rgba(0,0,0,.5));
 }
 
-/* the cream page itself: warm 2D crayon paper */
+/* the cream paper of the right page. The stage is the page's own silhouette,
+   so no text can spill onto the spine, the cover or the stacked sheet edges. */
+.page-stage{
+  position:absolute;left:var(--pg-left);top:var(--pg-top);
+  width:var(--pg-w);height:var(--pg-h);
+  overflow:hidden;
+  perspective:1450px;perspective-origin:0% 50%;
+  -webkit-perspective:1450px;-webkit-perspective-origin:0% 50%;
+  /* the silhouette of the cream page, traced off the photograph: the arch at
+     the top, the page's own bottom edge where the stacked sheets begin */
+  --page-shape:url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%201000%201000'%20preserveAspectRatio%3D'none'%3E%3Cpath%20d%3D'M%200.0%2066.8%20C%2015.9%2063.7%2030.0%2058.2%2039.3%2056.1%20C%2048.7%2054.0%2058.1%2053.9%2067.4%2052.8%20C%2076.8%2051.7%2086.1%2051.0%2095.5%2049.5%20C%20104.9%2048.0%20114.2%2045.7%20123.6%2043.7%20C%20133.0%2041.8%20142.3%2039.6%20151.7%2038.0%20C%20161.0%2036.3%20170.4%2035.1%20179.8%2033.8%20C%20189.1%2032.6%20198.5%2031.8%20207.9%2030.5%20C%20217.2%2029.3%20226.6%2027.5%20236.0%2026.4%20C%20245.3%2025.3%20254.7%2024.8%20264.0%2023.9%20C%20273.4%2023.1%20282.8%2022.1%20292.1%2021.5%20C%20301.5%2020.8%20310.9%2020.4%20320.2%2019.8%20C%20329.6%2019.3%20339.0%2018.6%20348.3%2018.2%20C%20357.7%2017.7%20367.0%2017.5%20376.4%2017.3%20C%20385.8%2017.2%20395.1%2017.3%20404.5%2017.3%20C%20413.9%2017.3%20423.2%2017.3%20432.6%2017.3%20C%20441.9%2017.3%20451.3%2017.3%20460.7%2017.3%20C%20470.0%2017.3%20479.4%2017.2%20488.8%2017.3%20C%20498.1%2017.5%20507.5%2017.7%20516.9%2018.2%20C%20526.2%2018.6%20535.6%2019.1%20544.9%2019.8%20C%20554.3%2020.5%20563.7%2021.5%20573.0%2022.3%20C%20582.4%2023.1%20591.8%2023.8%20601.1%2024.8%20C%20610.5%2025.7%20619.9%2027.1%20629.2%2028.1%20C%20638.6%2029.0%20647.9%2029.4%20657.3%2030.5%20C%20666.7%2031.6%20676.0%2033.4%20685.4%2034.7%20C%20694.8%2035.9%20704.1%2036.7%20713.5%2038.0%20C%20722.8%2039.2%20732.2%2040.6%20741.6%2042.1%20C%20750.9%2043.6%20760.3%2045.5%20769.7%2047.0%20C%20779.0%2048.5%20788.4%2049.6%20797.8%2051.2%20C%20807.1%2052.7%20816.5%2054.5%20825.8%2056.1%20C%20835.2%2057.8%20844.6%2059.4%20853.9%2061.1%20C%20863.3%2062.7%20872.7%2064.8%20882.0%2066.0%20C%20891.4%2067.2%20900.7%2067.7%20910.1%2068.5%20C%20919.5%2069.3%20928.8%2070.1%20938.2%2071.0%20C%20947.6%2071.8%20961.6%2073.0%20966.3%2073.4%20C%20995.0%20105.0%201000.0%20150.0%20997.8%20300.3%20L%20997.8%20956.3%20C%20993.0%201255.0%20985.0%201263.0%20964.0%20990.1%20C%20948.1%20989.8%20934.1%20989.0%20924.7%20988.4%20C%20915.4%20987.9%20906.0%20987.3%20896.6%20986.8%20C%20887.3%20986.2%20877.9%20986.0%20868.5%20985.1%20C%20859.2%20984.3%20849.8%20982.9%20840.4%20981.8%20C%20831.1%20980.7%20821.7%20979.6%20812.4%20978.5%20C%20803.0%20977.4%20793.6%20976.2%20784.3%20975.2%20C%20774.9%20974.3%20765.5%20973.7%20756.2%20972.8%20C%20746.8%20971.8%20737.5%20970.4%20728.1%20969.5%20C%20718.7%20968.5%20709.4%20968.0%20700.0%20967.0%20C%20690.6%20966.0%20681.3%20964.7%20671.9%20963.7%20C%20662.5%20962.7%20653.2%20962.2%20643.8%20961.2%20C%20634.5%20960.3%20625.1%20958.7%20615.7%20957.9%20C%20606.4%20957.1%20597.0%20957.0%20587.6%20956.3%20C%20578.3%20955.6%20568.9%20954.6%20559.6%20953.8%20C%20550.2%20953.0%20540.8%20952.0%20531.5%20951.3%20C%20522.1%20950.6%20512.7%20950.1%20503.4%20949.7%20C%20494.0%20949.3%20484.6%20949.3%20475.3%20948.8%20C%20465.9%20948.4%20456.6%20947.7%20447.2%20947.2%20C%20437.8%20946.6%20428.5%20946.0%20419.1%20945.5%20C%20409.7%20945.1%20400.4%20944.9%20391.0%20944.7%20C%20381.6%20944.6%20372.3%20944.7%20362.9%20944.7%20C%20353.6%20944.7%20344.2%20944.7%20334.8%20944.7%20C%20325.5%20944.7%20316.1%20944.7%20306.7%20944.7%20C%20297.4%20944.7%20288.0%20944.7%20278.7%20944.7%20C%20269.3%20944.7%20259.9%20944.3%20250.6%20944.7%20C%20241.2%20945.1%20231.8%20946.5%20222.5%20947.2%20C%20213.1%20947.9%20203.7%20948.2%20194.4%20948.8%20C%20185.0%20949.5%20175.7%20950.2%20166.3%20951.3%20C%20156.9%20952.4%20147.6%20954.2%20138.2%20955.4%20C%20128.8%20956.7%20119.5%20957.9%20110.1%20958.7%20C%20100.7%20959.6%2091.4%20959.7%2082.0%20960.4%20C%2072.7%20961.1%2063.3%20961.9%2053.9%20962.9%20C%2044.6%20963.8%2030.5%20965.6%2025.8%20966.2%20L%200.0%20966.2%20Z'%20fill%3D'%23fff'%2F%3E%3C%2Fsvg%3E");
+}
+/* the shadow the turning leaf throws on the page it uncovers */
+.cast{
+  position:absolute;inset:0;z-index:4;pointer-events:none;opacity:0;
+  -webkit-mask-image:var(--page-shape);mask-image:var(--page-shape);
+  -webkit-mask-size:100% 100%;mask-size:100% 100%;
+  -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
+}
+
+/* the cream page itself: warm 2D handwriting straight on the paper */
 .pg{
   position:absolute;inset:0;display:flex;flex-direction:column;
-  padding:clamp(18px,3.8vh,28px) clamp(30px,8.4vw,40px) clamp(14px,2.6vh,20px);
+  padding:clamp(26px,8.6vw,38px) clamp(9px,3.4vw,17px) clamp(26px,8.4vw,37px);
   color:#5c3a1e;
-  background-color:#f9ebc5;
-  background-image:
-    radial-gradient(120% 66% at 50% 0%, rgba(255,255,255,.55), rgba(255,255,255,0) 62%),
-    radial-gradient(94% 50% at 50% 108%, rgba(184,132,62,.16), rgba(184,132,62,0) 72%),
-    url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPScxNDAnIGhlaWdodD0nMTQwJz48ZmlsdGVyIGlkPSduJz48ZmVUdXJidWxlbmNlIHR5cGU9J2ZyYWN0YWxOb2lzZScgYmFzZUZyZXF1ZW5jeT0nMC45JyBudW1PY3RhdmVzPScyJyBzdGl0Y2hUaWxlcz0nc3RpdGNoJy8+PGZlQ29sb3JNYXRyaXggdHlwZT0nc2F0dXJhdGUnIHZhbHVlcz0nMCcvPjwvZmlsdGVyPjxyZWN0IHdpZHRoPScxNDAnIGhlaWdodD0nMTQwJyBmaWx0ZXI9J3VybCgjbiknIG9wYWNpdHk9JzAuMDcnLz48L3N2Zz4=");
+  background:none;
 }
 .pg-day{
-  font-weight:700;line-height:1;letter-spacing:2.4px;
-  font-size:clamp(26px,7.4vw,33px);
+  font-weight:700;line-height:1;letter-spacing:2.2px;
+  font-size:clamp(23px,6.5vw,30px);
   transform:rotate(-.8deg);transform-origin:0 60%;
 }
 /* the jam's name is written in the round pen-handwriting the paper looks like */
 .pg-jam{
-  margin-top:9px;line-height:1.42;color:#7b5229;
+  margin-top:clamp(4px,1.4vw,8px);line-height:1.36;color:#7b5229;
   font-family:'Gaegu',-apple-system,'Apple SD Gothic Neo',sans-serif;
   font-weight:700;letter-spacing:.1px;
-  font-size:clamp(16px,5.2vw,21px);
+  font-size:clamp(14.5px,4.35vw,18.5px);
 }
 .pg-jam.none{
-  opacity:.5;font-weight:400;font-size:clamp(13.5px,4vw,15.5px);letter-spacing:.3px;
+  opacity:.5;font-weight:400;font-size:clamp(12.5px,3.6vw,14.5px);letter-spacing:.3px;
 }
-.pg-rule{display:block;width:62%;height:8px;margin-top:13px;color:#a9793f;opacity:.32}
+.pg-rule{display:block;width:56%;height:7px;margin-top:clamp(6px,1.8vw,11px);color:#a9793f;opacity:.34}
 
 .pg-rows{
   margin:auto 0;display:flex;flex-direction:column;
-  gap:clamp(16px,3.2vh,28px);
+  gap:clamp(13px,3.2vh,24px);
 }
-.pg-row{display:flex;align-items:center;justify-content:center;gap:clamp(5px,2vw,10px)}
+.pg-row{display:flex;align-items:center;justify-content:center;gap:clamp(4px,1.6vw,8px)}
 .jarwrap{display:flex;flex-direction:column;align-items:center;gap:1px;flex:0 0 auto;width:auto;position:relative}
-.jarwrap .jar{display:block;width:clamp(40px,10.8vw,46px);height:auto}
+.jarwrap .jar{display:block;width:clamp(34px,9.6vw,40px);height:auto}
 .jarwrap em{font-style:normal;font-size:10px;line-height:1;letter-spacing:.4px;color:#8a6438;opacity:.72}
-.jarwrap .char{display:block;width:clamp(36px,11.3vw,44px);height:auto;pointer-events:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
+.jarwrap .char{display:block;width:clamp(32px,10vw,40px);height:auto;pointer-events:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
 /* a quiet warm halo marks the row that is mine, so the two mascots read at a glance */
 .pg-row.mine .jarwrap::before{
   content:"";position:absolute;left:50%;top:50%;width:150%;height:150%;
@@ -400,7 +401,7 @@ body.book-open{overflow:hidden}
 }
 .star{
   display:flex;align-items:center;justify-content:center;
-  width:clamp(34px,10.6vw,41px);height:clamp(34px,10.6vw,41px);
+  width:clamp(32px,9.9vw,38px);height:clamp(32px,9.9vw,38px);
   padding:0;margin:0;border:0;background:none;
   -webkit-tap-highlight-color:transparent;
   transition:transform .13s ease;
@@ -436,44 +437,62 @@ button.star{cursor:pointer}
 .pg-row.dragging .star{transition:none}
 
 .pg-foot{
-  margin-top:auto;display:flex;align-items:center;justify-content:center;gap:11px;
-  font-size:13px;letter-spacing:.6px;color:#8a6438;opacity:.72;
+  margin-top:auto;display:flex;align-items:center;justify-content:center;
+  font-size:12.5px;letter-spacing:.7px;color:#8a6438;opacity:.75;
 }
-.pg-foot::before,.pg-foot::after{content:"";width:24px;height:1px;background:currentColor;opacity:.45}
 .pg-note{
-  margin-top:auto;text-align:center;font-size:12.5px;line-height:1.45;
+  margin-top:auto;text-align:center;font-size:12px;line-height:1.4;
   color:#9a6a3c;opacity:.8;
 }
 
-/* a page lifts at the spine and swings left, the next page is already under it */
-.leaf{position:absolute;inset:0;transform-origin:left center;transform-style:preserve-3d;opacity:0;pointer-events:none;z-index:6;
-  box-shadow:10px 0 20px -6px rgba(96,62,26,.45)}
-.leaf .pg{background-color:#f9ebc5;box-shadow:inset -18px 0 26px -18px rgba(96,62,26,.35)}
-.leaf.fwd{opacity:1;animation:leafOut .5s cubic-bezier(.42,.04,.34,1) both}
-.leaf.back{opacity:1;animation:leafIn .5s cubic-bezier(.42,.04,.34,1) both}
-@keyframes leafOut{0%{transform:rotateY(0);opacity:1}86%{opacity:1}100%{transform:rotateY(-96deg);opacity:0}}
-@keyframes leafIn{0%{transform:rotateY(-96deg);opacity:0}14%{opacity:1}100%{transform:rotateY(0);opacity:1}}
+/* the leaf: one sheet of the very same paper, hinged on the binding. Its
+   picture is cut out of book-page-bg.webp, so while it lies flat it is
+   indistinguishable from the page underneath, and only the shading it picks
+   up as it rises shows that it is a separate sheet. */
+.leaf{
+  position:absolute;inset:0;z-index:6;
+  transform-origin:0% 50%;
+  -webkit-transform-style:preserve-3d;transform-style:preserve-3d;
+  -webkit-backface-visibility:hidden;backface-visibility:hidden;
+  pointer-events:none;opacity:0;
+  background-image:url(book-page-bg.webp);
+  background-repeat:no-repeat;
+  background-size:var(--bw,100%) var(--bh,100%);
+  background-position:var(--bx,0) var(--by,0);
+  background-color:#f9ebc5;
+  -webkit-mask-image:var(--page-shape);mask-image:var(--page-shape);
+  -webkit-mask-size:100% 100%;mask-size:100% 100%;
+  -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
+  will-change:transform;
+}
+.leaf.on{opacity:1}
+.leaf .gloss{
+  position:absolute;inset:0;pointer-events:none;opacity:0;
+  /* the sheen a lifted sheet picks up at the binding, and the shade that
+     gathers along the edge it is standing on */
+  background:linear-gradient(90deg,
+    rgba(255,255,255,.30) 0%, rgba(255,255,255,.09) 7%,
+    rgba(255,255,255,0) 19%, rgba(120,82,34,.07) 62%, rgba(92,58,20,.33) 100%);
+}
 
 .bk-nav{
-  position:absolute;top:50%;width:36px;height:62px;z-index:9;
+  position:absolute;z-index:9;
   display:flex;align-items:center;justify-content:center;
-  padding:0;margin:0;border:0;background:none;cursor:pointer;
-  color:#63401f;opacity:.45;
+  width:44px;height:44px;padding:0;margin:0;border:0;background:none;cursor:pointer;
+  color:#6b4522;opacity:.42;
   -webkit-tap-highlight-color:transparent;
   transition:opacity .15s ease;
 }
-.bk-nav svg{display:block;width:22px;height:22px;overflow:visible}
-.bk-nav svg path{fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
-.bk-nav.prev{left:0;transform:translateY(-50%)}
-.bk-nav.next{right:0;transform:translateY(-50%)}
+.bk-nav svg{display:block;width:19px;height:19px;overflow:visible}
+.bk-nav svg path{fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.bk-nav.prev{left:calc(var(--pg-left) + .2%);bottom:13.4%}
+.bk-nav.next{right:calc(7.13% + .2%);bottom:13.4%}
 .bk-nav:active{opacity:.95}
 .bk-nav[disabled]{opacity:.12;pointer-events:none}
 
 @media (prefers-reduced-motion:reduce){
   .book-btn img{animation:none}
   .book{animation:none}
-  .leaf.fwd{animation-duration:.01s}
-  .leaf.back{animation-duration:.01s}
 }
 </style>
 </head>
@@ -524,11 +543,11 @@ button.star{cursor:pointer}
   <div class="starfield" id="starfield" aria-hidden="true"></div>
   <button type="button" class="bk-close" id="bookClose" aria-label="책 덮기">✕</button>
   <div class="book" id="book">
-    <div class="cover" aria-hidden="true"></div>
-    <div class="page-far" aria-hidden="true"></div>
-    <div class="page-wrap">
+    <img class="book-art" src="book-page-bg.webp" alt="" draggable="false" width="800" height="1000">
+    <div class="page-stage" id="pageStage">
       <div class="pg" id="pageA"></div>
-      <div class="leaf" id="leaf" aria-hidden="true"><div class="pg" id="leafFront"></div></div>
+      <div class="cast" id="cast" aria-hidden="true"></div>
+      <div class="leaf" id="leaf" aria-hidden="true"><div class="pg" id="leafFront"></div><div class="gloss" id="gloss"></div></div>
     </div>
     <button type="button" class="bk-nav prev" id="bkPrev" aria-label="이전 날">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.6 4.4 7.8 12l6.8 7.6"/></svg>
@@ -1058,12 +1077,80 @@ button.star{cursor:pointer}
 
   const bookModal  = document.getElementById("bookModal");
   const bookEl     = document.getElementById("book");
+  const stageEl    = document.getElementById("pageStage");
   const pageA      = document.getElementById("pageA");
+  const castEl     = document.getElementById("cast");
   const leaf       = document.getElementById("leaf");
   const leafFront  = document.getElementById("leafFront");
+  const glossEl    = document.getElementById("gloss");
   const btnPrev    = document.getElementById("bkPrev");
   const btnNext    = document.getElementById("bkNext");
   let curDay = 1, flipping = false, bookTimer = 0, pageQueue = 0;
+  let flipRAF = 0;
+  const REDUCE = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const FLIP_MS = { next: 640, back: 560 };   /* the sheet falls a touch slower than it lifts */
+  const FLIP_ANGLE = 104;                     /* past 90° the leaf is edge-on at the spine */
+
+  /* the leaf is a cut-out of the very same photograph as the book below it,
+     so while it lies flat the two are indistinguishable: these four offsets
+     line its crop up with the picture underneath */
+  function fitLeaf(){
+    if (!bookOpen) return;
+    /* layout sizes, never the transformed rect: the book slides in with a
+       scale, and a measured box would stretch the leaf's crop */
+    const bw = bookEl.offsetWidth, bh = bookEl.offsetHeight;
+    if (!bw || !bh) return;
+    const st = stageEl.style;
+    st.setProperty("--bw", bw + "px");
+    st.setProperty("--bh", bh + "px");
+    st.setProperty("--bx", (-stageEl.offsetLeft) + "px");
+    st.setProperty("--by", (-stageEl.offsetTop) + "px");
+  }
+
+  function easeTurn(t){ return 1 - Math.pow(1 - t, 2.5); }
+
+  /* one sheet turns around the binding: it bows toward the reader as it comes
+     up, its far edge sweeps in toward the spine, and the shadow it throws runs
+     along the paper it uncovers. Driven by hand so that a rapid series of taps
+     can never leave a half-turned page behind. */
+  function turnLeaf(dir, onDone){
+    const ms = REDUCE ? 1 : (dir > 0 ? FLIP_MS.next : FLIP_MS.back);
+    const t0 = performance.now();
+    leaf.classList.add("on");
+    leaf.style.transform = "rotateY(" + (dir > 0 ? 0 : -FLIP_ANGLE) + "deg)";
+    glossEl.style.opacity = "0";
+    castEl.style.opacity = "0";
+
+    function frame(now){
+      const p = ms <= 1 ? 1 : Math.min(1, (now - t0) / ms);
+      const e = easeTurn(p);
+      const ang = dir > 0 ? -FLIP_ANGLE * e : -FLIP_ANGLE * (1 - e);
+      const rad = Math.abs(ang) * Math.PI / 180;
+      const bow = Math.sin(p * Math.PI) * 9;          /* the sheet lifts toward the eye */
+      const shade = Math.sin(p * Math.PI);            /* nothing at either end, most upright halfway */
+      leaf.style.transform = "translateZ(" + bow.toFixed(2) + "px) rotateY(" + ang.toFixed(2) + "deg)";
+      glossEl.style.opacity = (shade * 0.85).toFixed(3);
+
+      const edge = Math.max(0, Math.cos(rad) * 100);  /* where its far edge stands, in % of the page */
+      if (shade > 0.012){
+        castEl.style.background = "linear-gradient(90deg, rgba(92,60,24,0) " +
+          Math.max(0, edge - 4).toFixed(1) + "%, rgba(92,60,24,.34) " + edge.toFixed(1) +
+          "%, rgba(92,60,24,0) " + Math.min(100, edge + 26).toFixed(1) + "%)";
+        castEl.style.opacity = (shade * 0.85).toFixed(3);
+      } else {
+        castEl.style.opacity = "0";
+      }
+
+      if (p < 1){ flipRAF = requestAnimationFrame(frame); return; }
+      flipRAF = 0;
+      leaf.classList.remove("on");
+      leaf.style.transform = "";
+      glossEl.style.opacity = "0";
+      castEl.style.opacity = "0";
+      onDone();
+    }
+    flipRAF = requestAnimationFrame(frame);
+  }
 
   /* one star: a whole point is a filled star, a trailing half point is the
      line star, and every place not scored yet is the dashed star. No half
@@ -1137,8 +1224,9 @@ button.star{cursor:pointer}
     btnNext.disabled = curDay >= DAYS;
   }
 
-  /* a page hinges at the spine and swings left; the next page is already
-     underneath, so it is uncovered from the right edge as the leaf turns */
+  /* the sheet hinged at the binding: going forward it carries the page that is
+     leaving and uncovers the next one from the right; coming back it carries
+     the day before and lays it down over the page being read */
   function goTo(day, dir){
     if (day < 1 || day > DAYS) return;
     /* a score being dragged belongs to the page it started on */
@@ -1149,17 +1237,15 @@ button.star{cursor:pointer}
     const from = curDay;
     curDay = day;
     flipping = true;
+    fitLeaf();
     leafFront.innerHTML = pageHTML(dir > 0 ? from : day);
-    pageA.innerHTML = pageHTML(day);
+    /* forward, the next page is already underneath; back, the page being read
+       stays until the returning sheet covers it */
+    if (dir > 0) pageA.innerHTML = pageHTML(day);
     paintNav();
-    leaf.classList.remove("fwd", "back");
-    void leaf.offsetWidth;
-    leaf.classList.add(dir > 0 ? "fwd" : "back");
-    let done = false;
-    const finish = ()=>{
-      if (done) return;
-      done = true;
-      leaf.classList.remove("fwd", "back");
+    turnLeaf(dir, ()=>{
+      if (dir < 0) pageA.innerHTML = pageHTML(day);
+      leafFront.innerHTML = "";
       flipping = false;
       if (pageQueue){
         const d = pageQueue > 0 ? 1 : -1;
@@ -1167,9 +1253,7 @@ button.star{cursor:pointer}
         const next = curDay + d;
         if (next >= 1 && next <= DAYS) goTo(next, d); else pageQueue = 0;
       }
-    };
-    leaf.addEventListener("animationend", finish, { once: true });
-    setTimeout(finish, 640);
+    });
   }
 
   function openBook(){
@@ -1180,6 +1264,8 @@ button.star{cursor:pointer}
     bookModal.classList.add("open");
     bookModal.setAttribute("aria-hidden", "false");
     document.body.classList.add("book-open");
+    fitLeaf();
+    requestAnimationFrame(fitLeaf);
     pullServer();
     if (!bookTimer) bookTimer = setInterval(()=>{
       if (document.visibilityState === "visible") pullServer();
@@ -1194,10 +1280,18 @@ button.star{cursor:pointer}
     document.body.classList.remove("book-open");
     clearInterval(bookTimer);
     bookTimer = 0;
-    leaf.classList.remove("fwd", "back");
+    if (flipRAF){ cancelAnimationFrame(flipRAF); flipRAF = 0; }
+    leaf.classList.remove("on");
+    leaf.style.transform = "";
+    glossEl.style.opacity = "0";
+    castEl.style.opacity = "0";
+    leafFront.innerHTML = "";
     flipping = false;
     pageQueue = 0;
   }
+
+  window.addEventListener("resize", ()=>{ if (bookOpen) fitLeaf(); });
+  window.addEventListener("orientationchange", ()=>{ if (bookOpen) setTimeout(fitLeaf, 120); });
 
   document.getElementById("bookBtn").addEventListener("click", (ev)=>{ ev.preventDefault(); openBook(); });
   document.getElementById("bookClose").addEventListener("click", closeBook);
@@ -1242,6 +1336,8 @@ button.star{cursor:pointer}
   pageA.addEventListener("pointerdown", (ev)=>{
     const b = ev.target.closest("button.star");
     if (!b) return;
+    /* a sheet in flight is not scored: the page under it is already the next day */
+    if (flipping) return;
     if (ev.pointerType === "mouse" && ev.button !== 0) return;
     if (!me){ closeBook(); hintMe(); return; }
     const row = b.closest(".pg-row");
@@ -1295,6 +1391,7 @@ button.star{cursor:pointer}
     const b = ev.target.closest(".star");
     if (!b) return;
     ev.preventDefault();
+    if (flipping) return;
     if (!me){ closeBook(); hintMe(); return; }
     if (b.tagName !== "BUTTON") return;
     if (Date.now() - lastPointerUp < 700) return;
