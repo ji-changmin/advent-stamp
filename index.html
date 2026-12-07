@@ -8,6 +8,11 @@
 <meta name="apple-mobile-web-app-title" content="Advent">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="preload" as="image" href="board.webp">
+<link rel="preload" as="image" href="star-filled.webp">
+<link rel="preload" as="image" href="star-empty.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&display=swap">
 <title>어드벤트 캘린더</title>
 <style>
 @font-face{font-family:'Gaegu';src:url('gaegu-400.woff2') format('woff2');font-weight:400;font-display:swap}
@@ -354,11 +359,16 @@ body.book-open{overflow:hidden}
   font-size:clamp(26px,7.4vw,33px);
   transform:rotate(-.8deg);transform-origin:0 60%;
 }
+/* the jam's name is written in the round pen-handwriting the paper looks like */
 .pg-jam{
-  margin-top:9px;line-height:1.32;color:#7b5229;
-  font-size:clamp(14.5px,4.4vw,18px);
+  margin-top:9px;line-height:1.42;color:#7b5229;
+  font-family:'Gaegu',-apple-system,'Apple SD Gothic Neo',sans-serif;
+  font-weight:700;letter-spacing:.1px;
+  font-size:clamp(16px,5.2vw,21px);
 }
-.pg-jam.none{opacity:.42;font-size:clamp(12.5px,3.7vw,14px);letter-spacing:.3px}
+.pg-jam.none{
+  opacity:.5;font-weight:400;font-size:clamp(13.5px,4vw,15.5px);letter-spacing:.3px;
+}
 .pg-rule{display:block;width:62%;height:8px;margin-top:13px;color:#a9793f;opacity:.32}
 
 .pg-rows{
@@ -392,18 +402,23 @@ body.book-open{overflow:hidden}
   touch-action:none;
 }
 button.star{cursor:pointer}
-.star svg{display:block;width:76%;height:76%;overflow:visible;transform:rotate(var(--r,0deg))}
-/* the outline is always drawn whole; the fill underneath is clipped to the
-   part of the star that was scored, so half a star reads at a glance */
-.star path.base{
-  fill:none;stroke:#b98a52;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round;
+/* the oil-pastel star is drawn twice: a soft empty outline, and the painted
+   star laid exactly over it. The tilt and the little size wobble live on the
+   wrapper, so the fill's clip stays a clean straight cut across the star
+   (0, a half, or the whole of it) even when the star is set askew. */
+.star .pair{
+  position:relative;display:block;width:80%;height:80%;
+  transform:rotate(var(--r,0deg)) scale(var(--s,1));
+  transform-origin:50% 50%;
 }
-.star path.fill{fill:#f5b92f;stroke:none}
-.star.on path.base{stroke:#c8891a}
+.star .pair img{
+  position:absolute;left:0;top:0;display:block;width:100%;height:100%;
+  pointer-events:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none;
+}
+.star .pair img.s-empty{opacity:.46}
+.star.ro .pair img.s-fill{opacity:.85}
 .star:active{transform:scale(.86)}
 .star.ro{cursor:default}
-.star.ro path.base{stroke:#c5a37a}
-.star.ro path.fill{fill:#efc65f;opacity:.85}
 .pg-row.pressing .star{transform:scale(.94)}
 .pg-row.dragging .star{transition:none}
 
@@ -1029,16 +1044,15 @@ button.star{cursor:pointer}
   const btnNext    = document.getElementById("bkNext");
   let curDay = 1, flipping = false, bookTimer = 0, pageQueue = 0;
 
-  const STAR_PATH = "M12 2.9 14.7 8.4 20.7 9.3 16.4 13.5 17.4 19.4 12 16.6 6.6 19.4 7.6 13.5 3.3 9.3 9.3 8.4Z";
-
-  /* one star: a full outline, and a gold copy of it clipped to the fraction
-     of the star that was scored (0, 0.5 or 1), so a half star is half gold */
-  function starSVG(day, who, k, f){
-    const id = "sc-" + day + "-" + who + "-" + k;
-    return '<svg viewBox="0 0 24 24" aria-hidden="true">' +
-      '<defs><clipPath id="' + id + '"><rect x="0" y="0" width="' + (f * 24).toFixed(2) + '" height="24"/></clipPath></defs>' +
-      '<path class="fill" d="' + STAR_PATH + '" clip-path="url(#' + id + ')"/>' +
-      '<path class="base" d="' + STAR_PATH + '"/></svg>';
+  /* one star: the soft empty outline, and the oil-pastel star laid exactly
+     over it, clipped to the fraction that was scored (0, 0.5 or 1), so half a
+     star is half painted */
+  function starHTML(f){
+    const cut = Math.max(0, Math.min(1, 1 - f));
+    return '<span class="pair">' +
+      '<img class="s-empty" src="star-empty.webp" alt="" draggable="false">' +
+      '<img class="s-fill" src="star-filled.webp" alt="" draggable="false" style="clip-path:inset(0 ' + (cut * 100).toFixed(1) + '% 0 0)">' +
+      '</span>';
   }
 
   function todayDay(){
@@ -1054,13 +1068,15 @@ button.star{cursor:pointer}
       const v = ratingOf(day, who);
       let stars = "";
       for (let k = 1; k <= 5; k++){
-        /* every star sits a little its own way, like it was drawn by hand */
-        const r = (((day * 7 + k * 13) % 9) - 4) * 0.55;
+        /* every star sits a little its own way, like it was pressed by hand */
+        const r = (((day * 7 + k * 13) % 9) - 4) * 0.8;
+        const sc = 0.96 + (((day * 11 + k * 7) % 5) * 0.018);
         const f = Math.max(0, Math.min(1, v - (k - 1)));
-        const svg = starSVG(day, who, k, f);
+        const art = starHTML(f);
+        const look = '--r:' + r.toFixed(2) + 'deg;--s:' + sc.toFixed(3);
         stars += mine
-          ? '<button type="button" class="star' + (f > 0 ? " on" : "") + '" data-v="' + k + '" style="--r:' + r.toFixed(2) + 'deg" aria-label="' + p.name + ' 별점 ' + k + '점" aria-pressed="' + (f > 0) + '">' + svg + '</button>'
-          : '<span class="star ro' + (f > 0 ? " on" : "") + '" style="--r:' + r.toFixed(2) + 'deg">' + svg + '</span>';
+          ? '<button type="button" class="star' + (f > 0 ? " on" : "") + '" data-v="' + k + '" style="' + look + '" aria-label="' + p.name + ' 별점 ' + k + '점" aria-pressed="' + (f > 0) + '">' + art + '</button>'
+          : '<span class="star ro' + (f > 0 ? " on" : "") + '" style="' + look + '">' + art + '</span>';
       }
       return '<div class="pg-row' + (mine ? " mine" : "") + '" data-who="' + who + '" data-score="' + v + '">' +
         '<span class="jarwrap"><img class="char" src="' + p.icon + '" alt="' + p.name + '" draggable="false"></span>' +
@@ -1085,8 +1101,8 @@ button.star{cursor:pointer}
         const f = Math.max(0, Math.min(1, v - i));
         el.classList.toggle("on", f > 0);
         el.classList.toggle("half", f > 0 && f < 1);
-        const rect = el.querySelector("clipPath rect");
-        if (rect) rect.setAttribute("width", (f * 24).toFixed(2));
+        const fill = el.querySelector("img.s-fill");
+        if (fill) fill.style.clipPath = "inset(0 " + (Math.max(0, Math.min(1, 1 - f)) * 100).toFixed(1) + "% 0 0)";
         if (el.tagName === "BUTTON") el.setAttribute("aria-pressed", f > 0 ? "true" : "false");
       });
     });
