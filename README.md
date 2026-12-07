@@ -111,8 +111,15 @@ type. Each of us is a crayon mascot face at the left of the row, not a written n
 (`char-raon.webp` for red, `char-nuri.webp` for green), and a soft warm halo marks my own row.
 
 - **The jam names** are one line of data in `index.html` (`const JAM = { … }`), filled for
-  days 1–7. A day that has no name yet reads `아직 등록 전`; adding a name later is one edit.
-- **The stars** are half a star each: tapping the left half of a star gives 0.5, the right half
+  days 1–7, and set in **Gaegu** (Google Fonts, 400/700, linked in the head beside the two
+  small `gaegu-*.woff2` the page already carried), the round pen-handwriting of the copybook
+  the book is drawn after. A day that has no name yet reads `아직 등록 전`; adding a name
+  later is one edit.
+- **The stars** are two oil-pastel pictures, `star-empty.webp` and `star-filled.webp` (128px
+  drawings, the fill laid exactly over the soft empty outline at 0.46 opacity). The score
+  clips the fill across the star — none, its left half, or the whole of it — and each star
+  carries its own small tilt and size so the row looks pressed by hand rather than printed.
+  Scoring is half a star each: tapping the left half of a star gives 0.5, the right half
   the whole point, and the score can be slid across the row with a finger or the mouse — every
   half step under the pointer shows at once and is saved when the hand lifts. A drag past the
   first star clears it, and tapping the same score again takes it back to none. The page
