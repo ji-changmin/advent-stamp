@@ -5,11 +5,11 @@
  *   POST /api/stamps  ->  same body as GET, after merging the save in
  *
  * The stamps live in p1/p2 exactly as before. The jam review book adds two
- * more fields beside them: ratings (day -> { red:1..5, green:1..5 }) and rt
- * (day -> { red:ms, green:ms }, when each score was set). They are merged
- * with the same later-wins rule as a stamp day, so an old copy on a phone
- * can never wipe a score the other phone gave. A GET answer for a board
- * with no scores yet simply leaves both fields empty.
+ * more fields beside them: ratings (day -> { red:0.5..5, green:0.5..5 }, in
+ * half-star steps) and rt (day -> { red:ms, green:ms }, when each score was
+ * set). They are merged with the same later-wins rule as a stamp day, so an
+ * old copy on a phone can never wipe a score the other phone gave. A GET
+ * answer for a board with no scores yet simply leaves both fields empty.
  *
  * The board is one blob in Netlify Blobs (site-wide store, so it survives
  * every deploy). Each day keeps the moment it was last changed, and a save is
@@ -39,10 +39,11 @@ function empty() {
   return { v: 2, p1: {}, p2: {}, ratings: {}, rt: {}, updated: 0 };
 }
 
-/* a score is a whole 1..5; anything else means "no score" */
+/* a score is half a star at a time (0.5, 1, 1.5, ... 5); anything else
+ * means "no score" */
 function scoreOf(v) {
-  const n = Math.round(Number(v));
-  return (isFinite(n) && n >= 1 && n <= 5) ? n : 0;
+  const n = Math.round(Number(v) * 2) / 2;
+  return (isFinite(n) && n >= 0.5 && n <= 5) ? n : 0;
 }
 function timeOf(v, now) {
   let t = Math.floor(Number(v));
