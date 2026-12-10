@@ -111,7 +111,7 @@ type. Each of us is a crayon mascot face at the left of the row, not a written n
 (`raon-stamp.webp` for red, `nuri-stamp.webp` for green), and a soft warm halo marks my own row.
 
 - **The jam names** are one line of data in `index.html` (`const JAM = { … }`), filled for
-  days 1–9, and set in **Gaegu** (Google Fonts, 400/700, linked in the head beside the two
+  days 1–10, and set in **Gaegu** (Google Fonts, 400/700, linked in the head beside the two
   small `gaegu-*.woff2` the page already carried), the round pen-handwriting of the copybook
   the book is drawn after. A day that has no name yet reads `아직 등록 전`; adding a name
   later is one edit.
